@@ -260,12 +260,29 @@ html.dark .q{background:rgba(255,255,255,.05)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
 /* ---------- garden + habit tracker ---------- */
-.garden{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 6px;padding:24px 12px 84px;border-radius:28px;background:#fbf6e4;border:1px solid #efe6c8;box-shadow:var(--shadow);margin:8px 0 18px}
-.garden::after{content:'';position:absolute;left:-10px;right:-10px;bottom:0;height:56px;z-index:0;background:radial-gradient(circle at 50% 100%,#b9d89a 0 58%,transparent 60%) 0 0/54px 56px repeat-x,#a9cf86;pointer-events:none}
+.garden{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(#fefbef,#fbf3d6 70%);border:1px solid #efe6c8;box-shadow:var(--shadow);margin:8px 0 18px;min-height:330px}
+.garden::after{content:'';position:absolute;left:-10px;right:-10px;bottom:0;height:78px;z-index:0;background:radial-gradient(circle at 50% 100%,#c9e6a7 0 60%,transparent 62%) 0 0/64px 78px repeat-x,#b1d487;pointer-events:none}
+.sky{position:absolute;inset:0;pointer-events:none;z-index:0}
+.sun{position:absolute;top:12px;right:14px;width:76px;animation:spin 40s linear infinite}
+.bee{position:absolute;top:26px;left:14%;width:58px;animation:beeFly 9s ease-in-out infinite}
+.fly{position:absolute;width:34px;animation:flutter 5s ease-in-out infinite}
+.f1{top:110px;left:8%}
+.f2{top:84px;right:20%;width:28px;animation-delay:-2s}
+@keyframes beeFly{0%,100%{transform:translate(0,0)}50%{transform:translate(90px,-18px)}}
+@keyframes flutter{0%,100%{transform:translate(0,0) scaleX(1)}50%{transform:translate(14px,-12px) scaleX(.8)}}
+.plants{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 4px;padding:24px 10px 58px}
+.glassBox{position:relative;display:block;width:64px;height:76px}
+.glassBox svg{width:64px;height:76px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
+.wfill{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--lv,0));transition:transform .9s var(--ease)}
+.pour .wfill{animation:fillUp .9s var(--ease) both}
+@keyframes fillUp{from{transform:scaleY(var(--from))}to{transform:scaleY(var(--lv))}}
+.drop{position:absolute;left:50%;top:-4px;width:10px;height:14px;margin-left:-5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#5bb8f5;opacity:0}
+.pour .drop{animation:dropFall .7s ease-in both}
+@keyframes dropFall{0%{opacity:0;transform:translateY(-18px)}25%{opacity:1}100%{opacity:0;transform:translateY(58px)}}
 .flw{all:unset;box-sizing:border-box;position:relative;z-index:1;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;transition:transform .35s var(--ease)}
 .flw:hover{transform:translateY(-4px) scale(1.04)}
 .flw:focus-visible{outline:3px solid var(--a1);border-radius:14px}
-.flw svg{width:78px;height:auto;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18));transition:filter .5s}
+.flw svg{width:calc(78px * var(--sz,1));height:auto;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18));transition:width .8s var(--ease),filter .5s}
 .flw .stem{fill:none;stroke:#7fb069;stroke-width:3;stroke-linecap:round}
 .flw .leaf{fill:#9ccc84}
 .flw .petals{transform-box:view-box;transform-origin:40px 40px;transform:scale(.18);transition:transform .9s var(--ease)}
@@ -576,7 +593,8 @@ const DEFAULT_HABITS = [
   {id:'study',  name:'مذاكرة', en:'Study', icon:'✏️', c:['#fa709a','#fee140']},
   {id:'podcast',name:'سماع بودكاست', en:'Listen to a podcast', icon:'🎧', c:['#30cfd0','#7b4397']},
   {id:'book',   name:'قراءة في الكتاب', en:'Reading', icon:'📚', c:['#a18cd1','#fbc2eb']},
-  {id:'gym',    name:'الجيم', en:'Gym', icon:'🏋️', c:['#ff6a00','#ee0979']}
+  {id:'gym',    name:'الجيم', en:'Gym', icon:'🏋️', c:['#ff6a00','#ee0979']},
+  {id:'water',  name:'شرب الماء', en:'Drink water', icon:'💧', c:['#4facfe','#00f2fe']}
 ];
 const PAL = [['#43e97b','#38f9d7'],['#667eea','#764ba2'],['#f7971e','#ffd200'],['#4e54c8','#8f94fb'],['#fa709a','#fee140'],['#30cfd0','#7b4397'],['#a18cd1','#fbc2eb'],['#ff6a00','#ee0979'],['#84fab0','#8fd3f4'],['#f093fb','#f5576c']];
 const PRIO = {high:{carry:true,note:'#ffc2cf',pin:'#e63946'}, mid:{carry:true,note:'#fff1a8',pin:'#f4a261'}, low:{carry:false,note:'#bfe8ff',pin:'#2a9d8f'}};
@@ -591,6 +609,7 @@ if (!S.v || S.v < 3) {
   S.habits = DEFAULT_HABITS.concat(cust); S.v = 3;
 }
 S.habits = S.habits.map(h => { const d = DEFAULT_HABITS.find(x => x.id === h.id); return d ? {...h, en:d.en, group:d.group, icon:h.icon || d.icon, c:h.c || d.c} : h; });
+if (S.v < 4) { S.habits = S.habits.concat(DEFAULT_HABITS.filter(d => !S.habits.some(h => h.id === d.id))); S.v = 4; }
 S.books = S.books || []; S.goalList = S.goalList || []; S.theme = S.theme || 'auto'; S.lang = S.lang || 'ar';
 S.lists = Object.assign({reminders:[], places:[], shopping:[]}, S.lists || {});
 function save(){ try { localStorage.setItem('dailyPlanner.v1', JSON.stringify(S)); } catch(e) {} }
@@ -641,7 +660,8 @@ let lastKey = todayK(), lastM = new Date().getMonth();
 const emptyReader = () => ({id:null, doc:null, page:1, err:false, loading:false, tok:0});
 
 // ---------- tasks + habits ----------
-const hState = (k,id) => (S.habitLog[k] || {})[id] || 0;
+const waterCount = k => (S.water || {})[k] || 0;
+const hState = (k,id) => id === 'water' ? (waterCount(k) >= 8 ? 1 : 0) : ((S.habitLog[k] || {})[id] || 0);
 const carries = t => PRIO[t.prio].carry;
 const visible = (t,k) => t.created <= k && (t.created === k || (carries(t) && (!t.done || t.doneOn >= k)));
 const isDone = (t,k) => !!t.done && t.doneOn === k;
@@ -724,7 +744,14 @@ function tasksBlock(k){
   const radios = ['high','mid','low'].map((p,i) => `<label><input type="radio" name="p" value="${p}" ${i===0?'checked':''}><span style="--c:${PRIO[p].note}">${tr('prio_'+p)}</span></label>`).join('');
   return `${groups}<form class="addt" data-form="task" data-k="${k}" autocomplete="off"><input name="t" placeholder="${tr('note_ph')}"><div class="prios">${radios}</div><button>${tr('pin')}</button></form>`;
 }
+function waterTile(h,k){
+  const c = waterCount(k), lv = c/8, pour = popId === h.id+k;
+  const from = c === 0 ? 1 : Math.max(0, lv - 0.125);
+  const shape = 'M14 8 L66 8 L58 88 Q57 92 52 92 L28 92 Q23 92 22 88 Z';
+  return `<div class="tile ${c>=8?'on':'off'}${pour?' pour':''}"><button class="tbtn" data-act="cyc" data-id="${h.id}" data-k="${k}" style="--lv:${lv};--from:${pour?from:lv}"><span class="mark">${c>=8?'✓':''}</span><span class="glassBox"><span class="drop"></span><svg viewBox="0 0 80 96" aria-hidden="true"><defs><clipPath id="gclip"><path d="${shape}"/></clipPath></defs><g clip-path="url(#gclip)"><rect class="wfill" x="0" y="8" width="80" height="84" fill="#5fb8ec"/></g><path d="${shape}" fill="rgba(255,255,255,.35)" stroke="#8fa9bf" stroke-width="3" stroke-linejoin="round"/><ellipse cx="28" cy="30" rx="3" ry="18" fill="#fff" opacity=".7"/></svg></span><span class="nm">${esc(hName(h))} · ${c}/8</span></button></div>`;
+}
 function habitTile(h,k){
+  if (h.id === 'water') return waterTile(h,k);
   const s = hState(k,h.id), st = s===1 ? 'on' : s===2 ? 'miss' : 'off';
   const pop = popId === h.id+k ? ' pop' : '';
   const pv = (S.pages[k] || {})[h.id];
@@ -956,10 +983,18 @@ function renderSettings(){
   <section class="card"><h2>${tr('lang_h')}</h2><p class="sub">${tr('lang_p')}</p>
   <div class="setGrid" style="margin-top:12px">${langOpt('ar','العربية')}${langOpt('en','English')}</div></section>`;
 }
+function streakOf(id,k){
+  let n = 0, i = hState(k,id) === 1 ? 0 : 1;
+  while (i < 365 && hState(addDays(k,-i), id) === 1) { n++; i++; }
+  return n;
+}
 function gardenHTML(k){
-  const ts = dayTasks(k).map((t,i) => flower(isDone(t,k), false, i, t.text,`data-act="task" data-id="${t.id}" data-k="${k}"`));
-  const hs = S.habits.map((h,i) => { const s = hState(k,h.id); return flower(s===1, s===2, i + ts.length, hName(h),`data-act="cyc" data-id="${h.id}" data-k="${k}"`); });
-  return `<p class="sub">${tr('gardenHint')}</p><div class="garden">${ts.join('')}${hs.join('')}</div>`;
+  const ts = dayTasks(k).map((t,i) => flower(isDone(t,k), false, i, t.text, `data-act="task" data-id="${t.id}" data-k="${k}"`, 1));
+  const hs = S.habits.map((h,i) => { const s = hState(k,h.id); const sz = 0.75 + Math.min(streakOf(h.id,k),21)/21*0.45; return flower(s===1, s===2, i + ts.length, hName(h), `data-act="cyc" data-id="${h.id}" data-k="${k}"`, sz); });
+  const rays = [0,45,90,135,180,225,270,315].map(a => `<line x1="50" y1="6" x2="50" y2="16" transform="rotate(${a} 50 50)"/>`).join('');
+  const wings = 'M20 15 Q4 0 6 14 Q4 26 20 15Z M20 15 Q36 0 34 14 Q36 26 20 15Z';
+  const sky = `<div class="sky"><svg class="sun" viewBox="0 0 100 100"><g stroke="#f5c242" stroke-width="5" stroke-linecap="round">${rays}</g><circle cx="50" cy="50" r="22" fill="#f9d23c"/></svg><svg class="bee" viewBox="0 0 80 60"><ellipse cx="30" cy="18" rx="11" ry="8" fill="#d8f0f7" opacity=".9"/><ellipse cx="44" cy="16" rx="9" ry="7" fill="#d8f0f7" opacity=".9"/><ellipse cx="40" cy="34" rx="22" ry="15" fill="#f6c343"/><path d="M26 22 Q36 16 46 22 M24 32 Q36 26 48 32 M28 42 Q36 48 46 42" stroke="#3a2e1c" stroke-width="5" fill="none"/></svg><svg class="fly f1" viewBox="0 0 40 30"><path d="${wings}" fill="#7fd1c7"/></svg><svg class="fly f2" viewBox="0 0 40 30"><path d="${wings}" fill="#8fb8e8"/></svg></div>`;
+  return `<p class="sub">${tr('gardenHint')}</p><div class="garden">${sky}<div class="plants">${ts.join('')}${hs.join('')}</div></div>`;
 }
 const PT = [
   {c:'#f28b9b', k:'#e0566b', s:'r'},
@@ -974,10 +1009,10 @@ function petalShape(s){
   if (s === 'sm') return [0,60,120,180,240,300].map(a => `<circle cx="40" cy="26" r="8" transform="rotate(${a} 40 40)"/>`).join('');
   return [0,72,144,216,288].map(a => `<ellipse cx="40" cy="24" rx="12" ry="16" transform="rotate(${a} 40 40)"/>`).join('');
 }
-function flower(bloom, wilt, idx, label, attrs){
+function flower(bloom, wilt, idx, label, attrs, sz = 1){
   const p = PT[idx % PT.length];
   const cls = bloom ? 'bloom' : (wilt ? 'wilt' : 'bud');
-  return `<button class="flw ${cls}" style="--fc:${p.c};--cc:${p.k}" ${attrs} title="${esc(label)}"><svg viewBox="0 0 80 110" aria-hidden="true"><path class="stem" d="M40 108 Q38 80 40 56"/><path class="leaf" d="M40 94 Q22 86 20 70 Q36 72 40 90Z"/><path class="leaf" d="M40 86 Q58 78 60 62 Q44 64 40 82Z"/><g class="petals">${petalShape(p.s)}</g><circle class="core" cx="40" cy="40" r="6"/></svg><span class="flw-n">${esc(label)}</span></button>`;
+  return `<button class="flw ${cls}" style="--fc:${p.c};--cc:${p.k};--sz:${sz}" ${attrs} title="${esc(label)}"><svg viewBox="0 0 80 110" aria-hidden="true"><path class="stem" d="M40 108 Q38 80 40 56"/><path class="leaf" d="M40 94 Q22 86 20 70 Q36 72 40 90Z"/><path class="leaf" d="M40 86 Q58 78 60 62 Q44 64 40 82Z"/><g class="petals">${petalShape(p.s)}</g><circle class="core" cx="40" cy="40" r="6"/></svg><span class="flw-n">${esc(label)}</span></button>`;
 }
 function habitTrackHTML(){
   const k = todayK(), N = 30;
@@ -1040,6 +1075,13 @@ document.addEventListener('click', e => {
   else if (a === 'close') { curSheet = null; $('sheet').classList.remove('open'); }
   else if (a === 'cyc') {
     const k = el.dataset.k, id = el.dataset.id;
+    if (id === 'water') {
+      const c = waterCount(k);
+      S.water = S.water || {};
+      S.water[k] = c >= 8 ? 0 : c + 1;
+      if (S.water[k] === 8) { burst(el); sfx.done(); } else sfx.pop();
+      popId = id + k; save(); render(false); return;
+    }
     S.habitLog[k] = S.habitLog[k] || {};
     const nx = ((S.habitLog[k][id] || 0) + 1) % 3;
     S.habitLog[k][id] = nx;
