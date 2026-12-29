@@ -259,6 +259,29 @@ html.dark .q{background:rgba(255,255,255,.05)}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
+/* ---------- garden + habit tracker ---------- */
+.garden{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 6px;padding:18px 10px 14px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--glass);border:1px solid var(--gline);box-shadow:var(--shadow);margin:8px 0 18px}
+.flw{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;transition:transform .35s var(--ease)}
+.flw:hover{transform:translateY(-4px) scale(1.04)}
+.flw:focus-visible{outline:3px solid var(--a1);border-radius:14px}
+.flw svg{width:78px;height:auto;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18));transition:filter .5s}
+.flw .stem{fill:none;stroke:#3f8f5a;stroke-width:3;stroke-linecap:round}
+.flw .leaf{fill:#6cc48a}
+.flw .petals{transform-box:view-box;transform-origin:40px 40px;transform:scale(.18);transition:transform .9s var(--ease)}
+.flw .petals ellipse{fill:var(--fc);opacity:.95}
+.flw .core{fill:#ffd166;stroke:rgba(0,0,0,.12);stroke-width:1}
+.flw.bud .petals ellipse{opacity:.55}
+.flw.bloom .petals{transform:scale(1);animation:bloomIn .9s var(--ease) both}
+@keyframes bloomIn{from{transform:scale(.18)}to{transform:scale(1)}}
+.flw.wilt svg{filter:grayscale(1) opacity(.6)}
+.flw-n{font-size:14px;font-weight:700;line-height:1.3;margin-top:2px;word-break:break-word;max-width:100%}
+.flw.wilt .flw-n{opacity:.6}
+.trkRow{display:flex;align-items:center;gap:10px;font-weight:700;margin-top:14px}
+.trkIco{font-size:22px}
+.trkName{flex:1;min-width:0;word-break:break-word}
+.trkPct{font-size:18px}
+.trkMeta{display:block;color:var(--muted);font-size:14px}
+
 /* ---------- sheet ---------- */
 .sheet{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;z-index:50;left:0;right:0}
 .sheet.open{display:flex}
@@ -340,7 +363,7 @@ const isDarkHex = hex => { const c = hex.replace('#',''); const r=parseInt(c.sli
 // ---------- strings ----------
 const T = {
 ar: {
-  tab_dash:'الداشبورد', tab_cal:'التقويم', tab_hab:'العادات', tab_jour:'اليوميات', tab_goals:'الأهداف', tab_lib:'المكتبة', tab_list:'القوائم', tab_set:'الإعدادات',
+  tab_dash:'الداشبورد', tab_tasks:'المهام', garden:'بستاني 🌸', gardenHint:'كل مهمة أو عادة وردة، لما تخلصها تتفتح', tasksTitle:'مهامي 📌', trackTitle:'متابعة العادات (آخر 30 يوم)', trk_good:'مستمر 💚', trk_mid:'محتاج شد 🟡', trk_bad:'قصّرت فيه 🔴', streakTxt:'يوم متتالي', tab_cal:'التقويم', tab_hab:'العادات', tab_jour:'اليوميات', tab_goals:'الأهداف', tab_lib:'المكتبة', tab_list:'القوائم', tab_set:'الإعدادات',
   h_a:'المخطط', h_b:'اليومي', tapAnywhere:'اضغط في أي مكان',
   splash:['يومك ده فرصة جديدة 🌟','كل خطوة صغيرة بتفرق 💪','إنت قادر تعمل حاجة كبيرة النهارده ✨','يلا بينا نبدأ يوم جامد 🚀'],
   tapDay:'اضغط على أي يوم عشان تفتح ملاحظاته وعاداته',
@@ -368,7 +391,7 @@ ar: {
   sheetTasks:'مهام', sheetHabits:'عادات', todayHabits:'عادات اليوم', planned:'يوم مخطط', close:'قفل'
 },
 en: {
-  tab_dash:'Dashboard', tab_cal:'Calendar', tab_hab:'Habits', tab_jour:'Journal', tab_goals:'Goals', tab_lib:'Library', tab_list:'Lists', tab_set:'Settings',
+  tab_dash:'Dashboard', tab_tasks:'Tasks', garden:'My garden 🌸', gardenHint:'Every task or habit is a flower. Finish it and it blooms', tasksTitle:'My tasks 📌', trackTitle:'Habit tracking (last 30 days)', trk_good:'Consistent 💚', trk_mid:'Needs push 🟡', trk_bad:'Slipping 🔴', streakTxt:'day streak', tab_cal:'Calendar', tab_hab:'Habits', tab_jour:'Journal', tab_goals:'Goals', tab_lib:'Library', tab_list:'Lists', tab_set:'Settings',
   h_a:'My', h_b:'Planner', tapAnywhere:'Tap anywhere',
   splash:['Today is a fresh chance 🌟','Every small step counts 💪','You can do something big today ✨',"Let's make it a great day 🚀"],
   tapDay:'Tap any day to open its notes and habits',
@@ -442,6 +465,7 @@ function applyTheme(){
 const TABS = [
   {v:'dash', ic:'🏠', g:['#ffb199','#ff0844'], k:'tab_dash'},
   {v:'cal',  ic:'📅', g:['#a1c4fd','#4f6bd6'], k:'tab_cal'},
+  {v:'tasks',ic:'📌', g:['#ff9a9e','#e0566a'], k:'tab_tasks'},
   {v:'hab',  ic:'🔁', g:['#84fab0','#2f9e73'], k:'tab_hab'},
   {v:'jour', ic:'📓', g:['#fddb92','#d1a300'], k:'tab_jour'},
   {v:'goals',ic:'🎯', g:['#f093fb','#c2255c'], k:'tab_goals'},
@@ -850,8 +874,8 @@ function renderDash(){
   return `
   <section class="card hero"><div><p class="sub">${fmtLong(k)}</p><h1>${tr('dashTitle')}</h1><p class="sub">${tr('dDone')} ${st.done} ${tr('of')} ${st.total}</p></div>${ring(st.pct,120)}</section>
   <div class="week">${week}</div>
-  <h2>${tr('yourNotes')}</h2>${tasksBlock(k)}
-  <h2>${tr('yourHabits')} <span class="cnt">${st.hDone}/${st.hTotal}</span></h2>${habitGrid(k)}
+  <h2>${tr('garden')}</h2>${gardenHTML(k)}
+  ${habitTrackHTML()}
   ${goalsBlock}
   <div class="quick">
     <div class="card qc"><span class="qi">📓</span><b>${(j.a||j.f)?tr('written'):tr('notYet')}</b><small>${tr('journal')}</small></div>
@@ -930,6 +954,34 @@ function renderSettings(){
   <section class="card"><h2>${tr('lang_h')}</h2><p class="sub">${tr('lang_p')}</p>
   <div class="setGrid" style="margin-top:12px">${langOpt('ar','العربية')}${langOpt('en','English')}</div></section>`;
 }
+function gardenHTML(k){
+  const ts = dayTasks(k).map(t => flower(isDone(t,k), false, PRIO[t.prio].pin, t.text, `data-act="task" data-id="${t.id}" data-k="${k}"`));
+  const hs = S.habits.map(h => { const s = hState(k,h.id); return flower(s===1, s===2, h.c[0], hName(h), `data-act="cyc" data-id="${h.id}" data-k="${k}"`); });
+  return `<p class="sub">${tr('gardenHint')}</p><div class="garden">${ts.join('')}${hs.join('')}</div>`;
+}
+function flower(bloom, wilt, color, label, attrs){
+  const cls = bloom ? 'bloom' : (wilt ? 'wilt' : 'bud');
+  const petals = [0,72,144,216,288].map(a => `<ellipse cx="40" cy="24" rx="11" ry="16" transform="rotate(${a} 40 40)"/>`).join('');
+  return `<button class="flw ${cls}" style="--fc:${color}" ${attrs} title="${esc(label)}"><svg viewBox="0 0 80 110" aria-hidden="true"><path class="stem" d="M40 108 Q38 80 40 56"/><path class="leaf" d="M40 92 Q24 84 22 70 Q36 72 40 88Z"/><path class="leaf" d="M40 84 Q56 76 58 62 Q44 64 40 80Z"/><g class="petals">${petals}</g><circle class="core" cx="40" cy="40" r="7"/></svg><span class="flw-n">${esc(label)}</span></button>`;
+}
+function habitTrackHTML(){
+  const k = todayK(), N = 30;
+  const rows = S.habits.map(h => {
+    let hit = 0;
+    for (let i = 0; i < N; i++) if (hState(addDays(k,-i), h.id) === 1) hit++;
+    let streak = 0, i = hState(k,h.id) === 1 ? 0 : 1;
+    while (i < 365 && hState(addDays(k,-i), h.id) === 1) { streak++; i++; }
+    return {h, pct: Math.round(hit/N*100), streak};
+  }).sort((a,b) => b.pct - a.pct);
+  return `<section class="card"><h2>${tr('trackTitle')}</h2>${rows.map(r => {
+    const lbl = r.pct >= 70 ? tr('trk_good') : (r.pct >= 40 ? tr('trk_mid') : tr('trk_bad'));
+    return `<div class="trkRow"><span class="trkIco">${r.h.icon}</span><span class="trkName">${esc(hName(r.h))}</span><span class="trkPct">${r.pct}%</span></div><div class="prog"><u style="width:${r.pct}%"></u></div><small class="trkMeta">${lbl} · 🔥 ${r.streak} ${tr('streakTxt')}</small>`;
+  }).join('')}</section>`;
+}
+function renderTasks(){
+  const k = todayK(), st = stats(k);
+  return `<h1>${tr('tasksTitle')}</h1><p class="sub center">${fmtLong(k)} · ${st.tDone} ${tr('of')} ${st.tTotal}</p>${tasksBlock(k)}`;
+}
 function renderSheet(){
   if (!curSheet) return;
   const k = curSheet, st = stats(k), w = dayWord(k);
@@ -945,7 +997,7 @@ function openSheet(k){ curSheet = k; $('sheet').classList.add('open'); renderShe
 function render(anim){
   applyChrome();
   renderTabs();
-  const fn = {dash:renderDash, cal:renderPoster, hab:renderHab, jour:renderJour, goals:renderGoals, lib:renderLib, list:renderLists, set:renderSettings}[view];
+  const fn = {dash:renderDash, cal:renderPoster, tasks:renderTasks, hab:renderHab, jour:renderJour, goals:renderGoals, lib:renderLib, list:renderLists, set:renderSettings}[view];
   const app = $('app');
   app.className = anim ? 'enter' : '';
   app.innerHTML = fn();
