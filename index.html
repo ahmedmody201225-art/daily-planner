@@ -309,6 +309,21 @@ html.dark .q{background:rgba(255,255,255,.05)}
 .plants{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;padding:0 4px 26px;margin-top:auto}
 .flw{margin:0 -5px}
 .flw.plant{animation:plant .9s var(--ease) both}
+.scenery{position:absolute;left:0;right:0;bottom:120px;width:100%;height:120px;z-index:0}
+.scenery .hill1{fill:#a9dc86}
+.scenery .trees circle{fill:#5fae55}
+.scenery .trees rect{fill:#8a6a4a}
+.scenery .house rect{fill:#f7efe0}
+.scenery .house path{fill:#e0675c}
+.garden.night .scenery .hill1{fill:#2f5e4a}
+.garden.night .scenery .trees circle{fill:#24463d}
+.garden.night .scenery .house rect{fill:#c9c3a8}
+.garden.night .scenery .house path{fill:#7a3a3a}
+.greet{position:absolute;top:14px;left:16px;font-size:24px;font-weight:700;color:#23324a;text-shadow:0 2px 8px rgba(255,255,255,.6)}
+.garden.night .greet{color:#f1edff}
+.sky{animation:skyIn 1.2s ease both}
+@keyframes skyIn{from{opacity:0}to{opacity:1}}
+.flw.bud .petals{transform:scale(.08)}
 @keyframes plant{0%{transform:translateY(60px) scale(.2);opacity:0}60%{transform:translateY(-8px) scale(1.08);opacity:1}100%{transform:none}}
 .glassBox{position:relative;display:block;width:64px;height:76px}
 .glassBox svg{width:64px;height:76px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
@@ -1034,9 +1049,12 @@ function gardenHTML(k){
   const rays = [0,45,90,135,180,225,270,315].map(a => `<line x1="50" y1="6" x2="50" y2="16" transform="rotate(${a} 50 50)"/>`).join('');
   const stars = [[12,18],[30,40],[55,12],[70,50],[88,22],[22,62],[46,30],[80,70]].map(([x,y],i) => `<i class="star" style="left:${x}%;top:${y}%;animation-delay:${-i*0.4}s"></i>`).join('');
   const bird = c => `<svg class="bird ${c}" viewBox="0 0 26 12"><path d="M1 8 Q7 0 13 8 Q19 0 25 8"/></svg>`;
-  const sky = `<div class="sky">${stars}<svg class="sun" viewBox="0 0 100 100"><g stroke-width="5" stroke-linecap="round">${rays}</g><circle cx="50" cy="50" r="22"/></svg><svg class="moon" viewBox="0 0 64 64"><path d="M40 6 A26 26 0 1 0 58 44 A20 20 0 1 1 40 6Z"/></svg>${bird('b1')}${bird('b2')}${bird('b3')}</div>`;
+  const G = S.lang === 'en' ? ['Good morning','Good afternoon','Good evening','Good night'] : ['صباح الخير','نهارك سعيد','مساء الخير','ليلة سعيدة'];
+  const greet = (hr >= 5 && hr < 11) ? G[0] : (hr >= 11 && hr < 18) ? G[1] : (hr >= 18 && hr < 21) ? G[2] : G[3];
+  const scenery = `<svg class="scenery" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice"><path class="hill1" d="M0 60 Q90 18 180 52 T400 40 L400 120 L0 120Z"/><g class="trees"><circle cx="40" cy="44" r="14"/><rect x="38" y="52" width="4" height="14"/><circle cx="66" cy="50" r="11"/><rect x="64" y="56" width="4" height="10"/><circle cx="330" cy="40" r="15"/><rect x="328" y="50" width="4" height="16"/></g><g class="house"><rect x="250" y="56" width="26" height="20"/><path d="M246 58 L263 40 L280 58Z"/></g></svg>`;
+  const sky = `<div class="sky">${stars}<div class="greet">${greet}</div><svg class="sun" viewBox="0 0 100 100"><g stroke-width="5" stroke-linecap="round">${rays}</g><circle cx="50" cy="50" r="22"/></svg><svg class="moon" viewBox="0 0 64 64"><path d="M40 6 A26 26 0 1 0 58 44 A20 20 0 1 1 40 6Z"/></svg>${bird('b1')}${bird('b2')}${bird('b3')}</div>`;
   const ground = `<svg class="ground" viewBox="0 0 400 150" preserveAspectRatio="none"><path class="g1" d="M0 40 Q100 6 200 30 T400 24 L400 150 L0 150Z"/><path class="g2" d="M0 86 Q120 56 230 80 T400 70 L400 150 L0 150Z"/></svg>`;
-  return `<p class="sub">${tr('gardenHint')}</p><div class="garden${night?' night':''}">${sky}${ground}<div class="plants">${ts.join('')}${hs.join('')}</div></div>`;
+  return `<p class="sub">${tr('gardenHint')}</p><div class="garden${night?' night':''}">${sky}${scenery}${ground}<div class="plants">${ts.join('')}${hs.join('')}</div></div>`;
 }
 const PT = [
   {c:'color-mix(in srgb,var(--a1) 38%,#f28b9b)', k:'#e0566b', s:'r'},
