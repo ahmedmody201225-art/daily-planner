@@ -282,6 +282,11 @@ html.dark .q{background:rgba(255,255,255,.05)}
 .fly path{fill:var(--a3)}
 .f2 path{fill:var(--a1)}
 .flw .gl{fill:#fff;opacity:.45}
+.garden{background:url('scene.jpg') center/cover no-repeat;min-height:340px}
+.garden::after{display:none}
+.garden::before{background:linear-gradient(180deg,color-mix(in srgb,var(--bg1) 62%,rgba(255,255,255,.5)),color-mix(in srgb,var(--bg2) 42%,rgba(255,255,255,.35)));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:0}
+.sky{display:none}
+.plants{padding:24px 10px 46px}
 .glassBox{position:relative;display:block;width:64px;height:76px}
 .glassBox svg{width:64px;height:76px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
 .wfill{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--lv,0));transition:transform .9s var(--ease)}
