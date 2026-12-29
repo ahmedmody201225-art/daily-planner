@@ -271,6 +271,17 @@ html.dark .q{background:rgba(255,255,255,.05)}
 @keyframes beeFly{0%,100%{transform:translate(0,0)}50%{transform:translate(90px,-18px)}}
 @keyframes flutter{0%,100%{transform:translate(0,0) scaleX(1)}50%{transform:translate(14px,-12px) scaleX(.8)}}
 .plants{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 4px;padding:24px 10px 58px}
+.garden{position:relative;overflow:hidden;border-radius:32px;min-height:340px;margin:8px 0 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--bg1) 55%,transparent),color-mix(in srgb,var(--bg2) 30%,transparent));backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--gline);box-shadow:var(--shadow)}
+.garden::before{content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,0) 35%,rgba(255,255,255,0) 72%,rgba(255,255,255,.2))}
+.garden::after{content:'';position:absolute;left:-12px;right:-12px;bottom:0;height:86px;z-index:0;background:radial-gradient(circle at 50% 100%,color-mix(in srgb,var(--a3) 40%,#d8efb0) 0 58%,transparent 60%) 0 0/74px 86px repeat-x,color-mix(in srgb,var(--a3) 50%,#b1d487);pointer-events:none}
+.sun{width:84px;top:14px;right:16px}
+.sun g{stroke:var(--a2)}
+.sun circle{fill:var(--a2);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--a2) 50%,transparent))}
+.bee{width:110px;top:24px;left:6%}
+.trail{stroke:var(--a2)}
+.fly path{fill:var(--a3)}
+.f2 path{fill:var(--a1)}
+.flw .gl{fill:#fff;opacity:.45}
 .glassBox{position:relative;display:block;width:64px;height:76px}
 .glassBox svg{width:64px;height:76px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
 .wfill{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--lv,0));transition:transform .9s var(--ease)}
@@ -993,15 +1004,15 @@ function gardenHTML(k){
   const hs = S.habits.map((h,i) => { const s = hState(k,h.id); const sz = 0.75 + Math.min(streakOf(h.id,k),21)/21*0.45; return flower(s===1, s===2, i + ts.length, hName(h), `data-act="cyc" data-id="${h.id}" data-k="${k}"`, sz); });
   const rays = [0,45,90,135,180,225,270,315].map(a => `<line x1="50" y1="6" x2="50" y2="16" transform="rotate(${a} 50 50)"/>`).join('');
   const wings = 'M20 15 Q4 0 6 14 Q4 26 20 15Z M20 15 Q36 0 34 14 Q36 26 20 15Z';
-  const sky = `<div class="sky"><svg class="sun" viewBox="0 0 100 100"><g stroke="#f5c242" stroke-width="5" stroke-linecap="round">${rays}</g><circle cx="50" cy="50" r="22" fill="#f9d23c"/></svg><svg class="bee" viewBox="0 0 80 60"><ellipse cx="30" cy="18" rx="11" ry="8" fill="#d8f0f7" opacity=".9"/><ellipse cx="44" cy="16" rx="9" ry="7" fill="#d8f0f7" opacity=".9"/><ellipse cx="40" cy="34" rx="22" ry="15" fill="#f6c343"/><path d="M26 22 Q36 16 46 22 M24 32 Q36 26 48 32 M28 42 Q36 48 46 42" stroke="#3a2e1c" stroke-width="5" fill="none"/></svg><svg class="fly f1" viewBox="0 0 40 30"><path d="${wings}" fill="#7fd1c7"/></svg><svg class="fly f2" viewBox="0 0 40 30"><path d="${wings}" fill="#8fb8e8"/></svg></div>`;
+  const sky = `<div class="sky"><svg class="sun" viewBox="0 0 100 100"><g stroke="#f5c242" stroke-width="5" stroke-linecap="round">${rays}</g><circle cx="50" cy="50" r="22" fill="#f9d23c"/></svg><svg class="bee" viewBox="-70 0 150 60"><path class="trail" d="M-64 46 Q-40 10 -14 30 T20 26" fill="none" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round"/><ellipse cx="30" cy="18" rx="11" ry="8" fill="#d8f0f7" opacity=".9"/><ellipse cx="44" cy="16" rx="9" ry="7" fill="#d8f0f7" opacity=".9"/><ellipse cx="40" cy="34" rx="22" ry="15" fill="#f6c343"/><path d="M26 22 Q36 16 46 22 M24 32 Q36 26 48 32 M28 42 Q36 48 46 42" stroke="#3a2e1c" stroke-width="5" fill="none"/></svg><svg class="fly f1" viewBox="0 0 40 30"><path d="${wings}" fill="#7fd1c7"/></svg><svg class="fly f2" viewBox="0 0 40 30"><path d="${wings}" fill="#8fb8e8"/></svg></div>`;
   return `<p class="sub">${tr('gardenHint')}</p><div class="garden">${sky}<div class="plants">${ts.join('')}${hs.join('')}</div></div>`;
 }
 const PT = [
-  {c:'#f28b9b', k:'#e0566b', s:'r'},
-  {c:'#f7d15e', k:'#f0a93a', s:'cup'},
+  {c:'color-mix(in srgb,var(--a1) 38%,#f28b9b)', k:'#e0566b', s:'r'},
+  {c:'color-mix(in srgb,var(--a2) 45%,#f7d15e)', k:'#f0a93a', s:'cup'},
   {c:'#a58bd6', k:'#f0c75e', s:'pt'},
-  {c:'#8fd0e0', k:'#f5d76e', s:'sm'},
-  {c:'#f5b3c0', k:'#c96f5f', s:'r'}
+  {c:'color-mix(in srgb,var(--a3) 40%,#8fd0e0)', k:'#f5d76e', s:'sm'},
+  {c:'color-mix(in srgb,var(--a1) 22%,#f5b3c0)', k:'#c96f5f', s:'r'}
 ];
 function petalShape(s){
   if (s === 'cup') return '<path d="M28 44 Q26 22 40 20 Q54 22 52 44 Q46 52 40 52 Q34 52 28 44Z"/>';
@@ -1012,7 +1023,7 @@ function petalShape(s){
 function flower(bloom, wilt, idx, label, attrs, sz = 1){
   const p = PT[idx % PT.length];
   const cls = bloom ? 'bloom' : (wilt ? 'wilt' : 'bud');
-  return `<button class="flw ${cls}" style="--fc:${p.c};--cc:${p.k};--sz:${sz}" ${attrs} title="${esc(label)}"><svg viewBox="0 0 80 110" aria-hidden="true"><path class="stem" d="M40 108 Q38 80 40 56"/><path class="leaf" d="M40 94 Q22 86 20 70 Q36 72 40 90Z"/><path class="leaf" d="M40 86 Q58 78 60 62 Q44 64 40 82Z"/><g class="petals">${petalShape(p.s)}</g><circle class="core" cx="40" cy="40" r="6"/></svg><span class="flw-n">${esc(label)}</span></button>`;
+  return `<button class="flw ${cls}" style="--fc:${p.c};--cc:${p.k};--sz:${sz}" ${attrs} title="${esc(label)}"><svg viewBox="0 0 80 110" aria-hidden="true"><path class="stem" d="M40 108 Q38 80 40 56"/><path class="leaf" d="M40 94 Q22 86 20 70 Q36 72 40 90Z"/><path class="leaf" d="M40 86 Q58 78 60 62 Q44 64 40 82Z"/><g class="petals">${petalShape(p.s)}</g><ellipse class="gl" cx="30" cy="18" rx="5" ry="3" transform="rotate(-25 30 18)"/><circle class="core" cx="40" cy="40" r="6"/></svg><span class="flw-n">${esc(label)}</span></button>`;
 }
 function habitTrackHTML(){
   const k = todayK(), N = 30;
