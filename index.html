@@ -282,11 +282,34 @@ html.dark .q{background:rgba(255,255,255,.05)}
 .fly path{fill:var(--a3)}
 .f2 path{fill:var(--a1)}
 .flw .gl{fill:#fff;opacity:.45}
-.garden{background:url('scene.jpg') center/cover no-repeat;min-height:340px}
-.garden::after{display:none}
-.garden::before{background:linear-gradient(180deg,color-mix(in srgb,var(--bg1) 62%,rgba(255,255,255,.5)),color-mix(in srgb,var(--bg2) 42%,rgba(255,255,255,.35)));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:0}
-.sky{display:none}
-.plants{padding:24px 10px 46px}
+.garden{display:flex;flex-direction:column;justify-content:flex-end;min-height:370px;background:linear-gradient(#bfe6ff,#eef9ea 80%);border:1px solid rgba(255,255,255,.8)}
+.garden.night{background:linear-gradient(#0d1633,#2a3c6e 85%)}
+.garden::before,.garden::after{display:none}
+.ground{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;z-index:0}
+.ground .g1{fill:#8fd06e}
+.ground .g2{fill:#6bb552}
+.sky{display:block;position:absolute;inset:0;pointer-events:none;z-index:0}
+.sun{position:absolute;top:14px;right:16px;width:78px;animation:spin 40s linear infinite}
+.sun g{stroke:#f7c948}
+.sun circle{fill:#ffd84a;filter:drop-shadow(0 0 12px rgba(255,216,74,.7))}
+.moon{position:absolute;top:14px;right:22px;width:62px;opacity:0;fill:#fff4c2;filter:drop-shadow(0 0 10px rgba(255,244,194,.6));animation:moonBob 6s ease-in-out infinite}
+.garden.night .moon{opacity:1}
+.garden.night .sun{display:none}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;animation:twinkle 2.6s ease-in-out infinite}
+.garden.night .star{opacity:1}
+.bird{position:absolute;width:26px;animation:birdFly 16s linear infinite}
+.bird path{fill:none;stroke:#4f6275;stroke-width:2.4;stroke-linecap:round;transform-box:fill-box;transform-origin:50% 100%;animation:flap .6s ease-in-out infinite alternate}
+.b1{top:34px;left:-30px}
+.b2{top:62px;left:-30px;width:20px;animation-delay:-5s;animation-duration:19s}
+.b3{top:22px;left:-30px;width:16px;animation-delay:-10s;animation-duration:22s}
+@keyframes birdFly{from{transform:translateX(0)}to{transform:translateX(460px)}}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes moonBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.plants{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;padding:0 4px 26px;margin-top:auto}
+.flw{margin:0 -5px}
+.flw.plant{animation:plant .9s var(--ease) both}
+@keyframes plant{0%{transform:translateY(60px) scale(.2);opacity:0}60%{transform:translateY(-8px) scale(1.08);opacity:1}100%{transform:none}}
 .glassBox{position:relative;display:block;width:64px;height:76px}
 .glassBox svg{width:64px;height:76px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
 .wfill{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--lv,0));transition:transform .9s var(--ease)}
@@ -1005,12 +1028,15 @@ function streakOf(id,k){
   return n;
 }
 function gardenHTML(k){
-  const ts = dayTasks(k).map((t,i) => flower(isDone(t,k), false, i, t.text, `data-act="task" data-id="${t.id}" data-k="${k}"`, 1));
-  const hs = S.habits.map((h,i) => { const s = hState(k,h.id); const sz = 0.75 + Math.min(streakOf(h.id,k),21)/21*0.45; return flower(s===1, s===2, i + ts.length, hName(h), `data-act="cyc" data-id="${h.id}" data-k="${k}"`, sz); });
+  const hr = new Date().getHours(), night = hr < 6 || hr >= 18;
+  const ts = dayTasks(k).map((t,i) => flower(isDone(t,k), false, i, t.text, `data-act="task" data-id="${t.id}" data-k="${k}"`, 1, popId === t.id + k));
+  const hs = S.habits.map((h,i) => { const s = hState(k,h.id); const sz = 0.75 + Math.min(streakOf(h.id,k),21)/21*0.45; return flower(s===1, s===2, i + ts.length, hName(h), `data-act="cyc" data-id="${h.id}" data-k="${k}"`, sz, popId === h.id + k); });
   const rays = [0,45,90,135,180,225,270,315].map(a => `<line x1="50" y1="6" x2="50" y2="16" transform="rotate(${a} 50 50)"/>`).join('');
-  const wings = 'M20 15 Q4 0 6 14 Q4 26 20 15Z M20 15 Q36 0 34 14 Q36 26 20 15Z';
-  const sky = `<div class="sky"><svg class="sun" viewBox="0 0 100 100"><g stroke="#f5c242" stroke-width="5" stroke-linecap="round">${rays}</g><circle cx="50" cy="50" r="22" fill="#f9d23c"/></svg><svg class="bee" viewBox="-70 0 150 60"><path class="trail" d="M-64 46 Q-40 10 -14 30 T20 26" fill="none" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round"/><ellipse cx="30" cy="18" rx="11" ry="8" fill="#d8f0f7" opacity=".9"/><ellipse cx="44" cy="16" rx="9" ry="7" fill="#d8f0f7" opacity=".9"/><ellipse cx="40" cy="34" rx="22" ry="15" fill="#f6c343"/><path d="M26 22 Q36 16 46 22 M24 32 Q36 26 48 32 M28 42 Q36 48 46 42" stroke="#3a2e1c" stroke-width="5" fill="none"/></svg><svg class="fly f1" viewBox="0 0 40 30"><path d="${wings}" fill="#7fd1c7"/></svg><svg class="fly f2" viewBox="0 0 40 30"><path d="${wings}" fill="#8fb8e8"/></svg></div>`;
-  return `<p class="sub">${tr('gardenHint')}</p><div class="garden">${sky}<div class="plants">${ts.join('')}${hs.join('')}</div></div>`;
+  const stars = [[12,18],[30,40],[55,12],[70,50],[88,22],[22,62],[46,30],[80,70]].map(([x,y],i) => `<i class="star" style="left:${x}%;top:${y}%;animation-delay:${-i*0.4}s"></i>`).join('');
+  const bird = c => `<svg class="bird ${c}" viewBox="0 0 26 12"><path d="M1 8 Q7 0 13 8 Q19 0 25 8"/></svg>`;
+  const sky = `<div class="sky">${stars}<svg class="sun" viewBox="0 0 100 100"><g stroke-width="5" stroke-linecap="round">${rays}</g><circle cx="50" cy="50" r="22"/></svg><svg class="moon" viewBox="0 0 64 64"><path d="M40 6 A26 26 0 1 0 58 44 A20 20 0 1 1 40 6Z"/></svg>${bird('b1')}${bird('b2')}${bird('b3')}</div>`;
+  const ground = `<svg class="ground" viewBox="0 0 400 150" preserveAspectRatio="none"><path class="g1" d="M0 40 Q100 6 200 30 T400 24 L400 150 L0 150Z"/><path class="g2" d="M0 86 Q120 56 230 80 T400 70 L400 150 L0 150Z"/></svg>`;
+  return `<p class="sub">${tr('gardenHint')}</p><div class="garden${night?' night':''}">${sky}${ground}<div class="plants">${ts.join('')}${hs.join('')}</div></div>`;
 }
 const PT = [
   {c:'color-mix(in srgb,var(--a1) 38%,#f28b9b)', k:'#e0566b', s:'r'},
@@ -1025,9 +1051,9 @@ function petalShape(s){
   if (s === 'sm') return [0,60,120,180,240,300].map(a => `<circle cx="40" cy="26" r="8" transform="rotate(${a} 40 40)"/>`).join('');
   return [0,72,144,216,288].map(a => `<ellipse cx="40" cy="24" rx="12" ry="16" transform="rotate(${a} 40 40)"/>`).join('');
 }
-function flower(bloom, wilt, idx, label, attrs, sz = 1){
+function flower(bloom, wilt, idx, label, attrs, sz = 1, fresh = false){
   const p = PT[idx % PT.length];
-  const cls = bloom ? 'bloom' : (wilt ? 'wilt' : 'bud');
+  const cls = (bloom ? 'bloom' : (wilt ? 'wilt' : 'bud')) + (fresh ? ' plant' : '');
   return `<button class="flw ${cls}" style="--fc:${p.c};--cc:${p.k};--sz:${sz}" ${attrs} title="${esc(label)}"><svg viewBox="0 0 80 110" aria-hidden="true"><path class="stem" d="M40 108 Q38 80 40 56"/><path class="leaf" d="M40 94 Q22 86 20 70 Q36 72 40 90Z"/><path class="leaf" d="M40 86 Q58 78 60 62 Q44 64 40 82Z"/><g class="petals">${petalShape(p.s)}</g><ellipse class="gl" cx="30" cy="18" rx="5" ry="3" transform="rotate(-25 30 18)"/><circle class="core" cx="40" cy="40" r="6"/></svg><span class="flw-n">${esc(label)}</span></button>`;
 }
 function habitTrackHTML(){
@@ -1108,7 +1134,7 @@ document.addEventListener('click', e => {
     const tk = S.tasks.find(x => x.id === el.dataset.id), k = el.dataset.k;
     if (!tk) return;
     if (isDone(tk,k)) { tk.done = false; tk.doneOn = null; sfx.off(); }
-    else { tk.done = true; tk.doneOn = k; burst(el); sfx.on(); }
+    else { tk.done = true; tk.doneOn = k; burst(el); sfx.on(); popId = tk.id + k; }
     save(); render(false);
   }
   else if (a === 'deltask') { S.tasks = S.tasks.filter(x => x.id !== el.dataset.id); save(); sfx.off(); render(false); }
