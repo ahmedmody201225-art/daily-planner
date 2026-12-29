@@ -260,17 +260,18 @@ html.dark .q{background:rgba(255,255,255,.05)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
 /* ---------- garden + habit tracker ---------- */
-.garden{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 6px;padding:18px 10px 14px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--glass);border:1px solid var(--gline);box-shadow:var(--shadow);margin:8px 0 18px}
-.flw{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;transition:transform .35s var(--ease)}
+.garden{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 6px;padding:24px 12px 84px;border-radius:28px;background:#fbf6e4;border:1px solid #efe6c8;box-shadow:var(--shadow);margin:8px 0 18px}
+.garden::after{content:'';position:absolute;left:-10px;right:-10px;bottom:0;height:56px;z-index:0;background:radial-gradient(circle at 50% 100%,#b9d89a 0 58%,transparent 60%) 0 0/54px 56px repeat-x,#a9cf86;pointer-events:none}
+.flw{all:unset;box-sizing:border-box;position:relative;z-index:1;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;transition:transform .35s var(--ease)}
 .flw:hover{transform:translateY(-4px) scale(1.04)}
 .flw:focus-visible{outline:3px solid var(--a1);border-radius:14px}
 .flw svg{width:78px;height:auto;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18));transition:filter .5s}
-.flw .stem{fill:none;stroke:#3f8f5a;stroke-width:3;stroke-linecap:round}
-.flw .leaf{fill:#6cc48a}
+.flw .stem{fill:none;stroke:#7fb069;stroke-width:3;stroke-linecap:round}
+.flw .leaf{fill:#9ccc84}
 .flw .petals{transform-box:view-box;transform-origin:40px 40px;transform:scale(.18);transition:transform .9s var(--ease)}
-.flw .petals ellipse{fill:var(--fc);opacity:.95}
-.flw .core{fill:#ffd166;stroke:rgba(0,0,0,.12);stroke-width:1}
-.flw.bud .petals ellipse{opacity:.55}
+.flw .petals *{fill:var(--fc)}
+.flw .core{fill:var(--cc,#f5d76e)}
+.flw.bud .petals{opacity:.6}
 .flw.bloom .petals{transform:scale(1);animation:bloomIn .9s var(--ease) both}
 @keyframes bloomIn{from{transform:scale(.18)}to{transform:scale(1)}}
 .flw.wilt svg{filter:grayscale(1) opacity(.6)}
@@ -875,6 +876,7 @@ function renderDash(){
   <section class="card hero"><div><p class="sub">${fmtLong(k)}</p><h1>${tr('dashTitle')}</h1><p class="sub">${tr('dDone')} ${st.done} ${tr('of')} ${st.total}</p></div>${ring(st.pct,120)}</section>
   <div class="week">${week}</div>
   <h2>${tr('garden')}</h2>${gardenHTML(k)}
+  ${doneListHTML(k)}
   ${habitTrackHTML()}
   ${goalsBlock}
   <div class="quick">
@@ -955,14 +957,27 @@ function renderSettings(){
   <div class="setGrid" style="margin-top:12px">${langOpt('ar','العربية')}${langOpt('en','English')}</div></section>`;
 }
 function gardenHTML(k){
-  const ts = dayTasks(k).map(t => flower(isDone(t,k), false, PRIO[t.prio].pin, t.text, `data-act="task" data-id="${t.id}" data-k="${k}"`));
-  const hs = S.habits.map(h => { const s = hState(k,h.id); return flower(s===1, s===2, h.c[0], hName(h), `data-act="cyc" data-id="${h.id}" data-k="${k}"`); });
+  const ts = dayTasks(k).map((t,i) => flower(isDone(t,k), false, i, t.text,`data-act="task" data-id="${t.id}" data-k="${k}"`));
+  const hs = S.habits.map((h,i) => { const s = hState(k,h.id); return flower(s===1, s===2, i + ts.length, hName(h),`data-act="cyc" data-id="${h.id}" data-k="${k}"`); });
   return `<p class="sub">${tr('gardenHint')}</p><div class="garden">${ts.join('')}${hs.join('')}</div>`;
 }
-function flower(bloom, wilt, color, label, attrs){
+const PT = [
+  {c:'#f28b9b', k:'#e0566b', s:'r'},
+  {c:'#f7d15e', k:'#f0a93a', s:'cup'},
+  {c:'#a58bd6', k:'#f0c75e', s:'pt'},
+  {c:'#8fd0e0', k:'#f5d76e', s:'sm'},
+  {c:'#f5b3c0', k:'#c96f5f', s:'r'}
+];
+function petalShape(s){
+  if (s === 'cup') return '<path d="M28 44 Q26 22 40 20 Q54 22 52 44 Q46 52 40 52 Q34 52 28 44Z"/>';
+  if (s === 'pt') return [-22,0,22].map(a => `<ellipse cx="40" cy="30" rx="8" ry="20" transform="rotate(${a} 40 48)"/>`).join('');
+  if (s === 'sm') return [0,60,120,180,240,300].map(a => `<circle cx="40" cy="26" r="8" transform="rotate(${a} 40 40)"/>`).join('');
+  return [0,72,144,216,288].map(a => `<ellipse cx="40" cy="24" rx="12" ry="16" transform="rotate(${a} 40 40)"/>`).join('');
+}
+function flower(bloom, wilt, idx, label, attrs){
+  const p = PT[idx % PT.length];
   const cls = bloom ? 'bloom' : (wilt ? 'wilt' : 'bud');
-  const petals = [0,72,144,216,288].map(a => `<ellipse cx="40" cy="24" rx="11" ry="16" transform="rotate(${a} 40 40)"/>`).join('');
-  return `<button class="flw ${cls}" style="--fc:${color}" ${attrs} title="${esc(label)}"><svg viewBox="0 0 80 110" aria-hidden="true"><path class="stem" d="M40 108 Q38 80 40 56"/><path class="leaf" d="M40 92 Q24 84 22 70 Q36 72 40 88Z"/><path class="leaf" d="M40 84 Q56 76 58 62 Q44 64 40 80Z"/><g class="petals">${petals}</g><circle class="core" cx="40" cy="40" r="7"/></svg><span class="flw-n">${esc(label)}</span></button>`;
+  return `<button class="flw ${cls}" style="--fc:${p.c};--cc:${p.k}" ${attrs} title="${esc(label)}"><svg viewBox="0 0 80 110" aria-hidden="true"><path class="stem" d="M40 108 Q38 80 40 56"/><path class="leaf" d="M40 94 Q22 86 20 70 Q36 72 40 90Z"/><path class="leaf" d="M40 86 Q58 78 60 62 Q44 64 40 82Z"/><g class="petals">${petalShape(p.s)}</g><circle class="core" cx="40" cy="40" r="6"/></svg><span class="flw-n">${esc(label)}</span></button>`;
 }
 function habitTrackHTML(){
   const k = todayK(), N = 30;
@@ -977,6 +992,14 @@ function habitTrackHTML(){
     const lbl = r.pct >= 70 ? tr('trk_good') : (r.pct >= 40 ? tr('trk_mid') : tr('trk_bad'));
     return `<div class="trkRow"><span class="trkIco">${r.h.icon}</span><span class="trkName">${esc(hName(r.h))}</span><span class="trkPct">${r.pct}%</span></div><div class="prog"><u style="width:${r.pct}%"></u></div><small class="trkMeta">${lbl} · 🔥 ${r.streak} ${tr('streakTxt')}</small>`;
   }).join('')}</section>`;
+}
+function doneListHTML(k){
+  const items = [
+    ...dayTasks(k).map(t => ({n:t.text, d:isDone(t,k)})),
+    ...S.habits.map(h => ({n:hName(h), d:hState(k,h.id)===1, miss:hState(k,h.id)===2}))
+  ];
+  const li = arr => arr.map(x => `<div class="li ${x.d?'done':''}"><span class="t">${esc(x.n)}</span>${x.miss?'<small>✕</small>':''}</div>`).join('') || '<p class="empty">—</p>';
+  return `<div class="quick"><section class="card"><h2>${tr('dDone')} ✅</h2>${li(items.filter(x => x.d))}</section><section class="card"><h2>${tr('notYet')} ⏳</h2>${li(items.filter(x => !x.d))}</section></div>`;
 }
 function renderTasks(){
   const k = todayK(), st = stats(k);
