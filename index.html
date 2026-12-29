@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المخطط اليومي</title>
+<meta name="claude:search" content="صفحة شخصية للمخطط اليومي بالعربي والإنجليزي: تقويم شهري بألوان كل ثيم، ملاحظات لاصقة، عادات بأيقونات زجاجية، أهداف بمدة وتقدم يومي، مكتبة فيها قراءة ملفات PDF وتتبع الصفحات، ويومية بـ365 سؤال.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marhey:wght@400;700&family=Gochi+Hand&family=Lilita+One&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<style>
+:root{--ff:'Marhey','Aref Ruqaa',cursive;--bg1:#ffe9c7;--bg2:#bfe6ff;--ink:#23324a;--a1:#ff7a59;--a2:#ffb703;--a3:#3aafa9;--pgA:#ffd9a8;--pgB:#bfe6ff;--pfg:#23324a;--pinv:#ffffff;--glass:rgba(255,255,255,.55);--gline:rgba(255,255,255,.8);--shadow:0 18px 40px -20px rgba(35,50,74,.4);--muted:rgba(35,50,74,.7);--ease:cubic-bezier(.3,1.5,.5,1)}
+html.dark{--glass:rgba(255,255,255,.1);--gline:rgba(255,255,255,.22);--shadow:0 20px 44px -18px rgba(0,0,0,.7);--muted:rgba(240,236,255,.72)}
+html[lang=en]{--ff:'Gochi Hand',cursive}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg1)}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--ff);font-size:19px;padding-bottom:70px;background:linear-gradient(165deg,var(--bg1),var(--bg2));background-attachment:fixed;transition:background 1.2s,color .8s}
+button,input,select,textarea{font-family:var(--ff);color:inherit}
+h1{font-size:46px;font-weight:700;line-height:1.2;margin:6px 0;text-align:center}
+h2{font-size:23px;font-weight:700;margin:12px 0 10px}
+html[lang=en] h1,html[lang=en] h2{font-family:'Lilita One',cursive;font-weight:400}
+
+/* ---------- animated 3D scene behind everything ---------- */
+.scene{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.mesh{position:absolute;inset:-25%;filter:blur(40px);animation:meshMove 24s ease-in-out infinite alternate;opacity:.95;background:radial-gradient(38% 34% at 18% 22%,color-mix(in srgb,var(--a1) 60%,transparent),transparent 72%),radial-gradient(36% 32% at 82% 28%,color-mix(in srgb,var(--a3) 55%,transparent),transparent 72%),radial-gradient(44% 40% at 62% 88%,color-mix(in srgb,var(--a2) 50%,transparent),transparent 72%)}
+@keyframes meshMove{0%{transform:translate3d(-4%,-3%,0) scale(1)}50%{transform:translate3d(4%,3%,0) scale(1.08)}100%{transform:translate3d(-2%,5%,0) scale(1.02)}}
+.shape{position:absolute;width:var(--s);animation:floatY var(--t,9s) ease-in-out infinite;animation-delay:var(--dl,0s);filter:drop-shadow(0 22px 26px rgba(20,20,40,.25))}
+.shape svg{display:block;width:100%;height:auto;animation:spin var(--r,28s) linear infinite}
+.s1{left:-40px;top:6%;--s:200px;--t:11s}
+.s2{right:-50px;top:34%;--s:150px;--t:9s;--dl:-3s;--r:36s}
+.s3{left:6%;bottom:4%;--s:120px;--t:8s;--dl:-5s}
+.s4{right:6%;bottom:18%;--s:92px;--t:7s;--dl:-2s;--r:20s}
+.s5{left:46%;top:-2%;--s:74px;--t:10s;--dl:-6s}
+.s6{right:30%;top:62%;--s:64px;--t:6s;--dl:-1s;--r:16s}
+@keyframes floatY{0%,100%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(0,-26px,0) rotate(4deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- header and tabs ---------- */
+.wrap{position:relative;z-index:1;width:100%;max-width:780px;margin:0 auto;padding:20px 16px}
+header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.hz{display:inline-block;color:var(--c);animation:wob 3s ease-in-out infinite;animation-delay:calc(var(--d)*.2s)}
+@keyframes wob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.sub{opacity:.85;font-size:16px;margin:2px 0;color:var(--muted)}
+.pill{background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;padding:6px 18px;border-radius:999px;font-weight:700;box-shadow:0 10px 22px -10px var(--a1),inset 0 1px 0 rgba(255,255,255,.4)}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px;margin:16px 0 22px;border-radius:28px;background:var(--glass);border:1px solid var(--gline);backdrop-filter:blur(18px) saturate(160%);box-shadow:var(--shadow)}
+.tabs button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;font-weight:700;font-size:16px;transition:background .35s,color .35s,transform .35s var(--ease),box-shadow .35s}
+.tabs button:hover{transform:translateY(-2px)}
+.tabs button.on{background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;box-shadow:0 10px 22px -10px var(--a1)}
+.tic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.95) 0 8%,rgba(255,255,255,.2) 30%,transparent 55%),linear-gradient(160deg,var(--g1),var(--g2));box-shadow:inset 0 -4px 6px rgba(0,0,0,.18),0 4px 10px -4px var(--g2)}
+
+/* ---------- glass cards ---------- */
+.card{background:var(--glass);border:1px solid var(--gline);border-radius:28px;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:var(--shadow);padding:20px;margin-bottom:18px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%);opacity:.6}
+html.dark .card::before{opacity:.25}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hero h1{text-align:start;font-size:32px;margin:4px 0}
+.ringw{position:relative;flex:0 0 auto}
+.ringw svg{transform:rotate(-90deg);width:100%;height:100%;overflow:visible}
+.trk{fill:none;stroke:color-mix(in srgb,var(--ink) 15%,transparent);stroke-width:9}
+.val{fill:none;stroke:url(#ringGrad);stroke-width:10;stroke-linecap:round;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}
+#app.enter .val{animation:dash 1.2s cubic-bezier(.2,.8,.2,1) both}
+.ringw b{position:absolute;inset:0;display:grid;place-items:center;font-weight:700}
+@keyframes dash{from{stroke-dashoffset:var(--c)}}
+
+/* ---------- glass 3D orbs (icons) ---------- */
+.orb{position:relative;width:64px;height:64px;border-radius:22px;display:grid;place-items:center;flex:0 0 auto;overflow:hidden;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,.25) 22%,transparent 46%),linear-gradient(160deg,var(--g1),var(--g2));box-shadow:inset 0 -10px 16px rgba(0,0,0,.18),inset 0 3px 6px rgba(255,255,255,.55),0 14px 24px -10px var(--g2),0 0 0 1.5px rgba(255,255,255,.45);transition:transform .45s var(--ease),box-shadow .45s}
+.orb::after{content:'';position:absolute;top:6%;left:12%;width:62%;height:36%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,0));pointer-events:none}
+.ico{position:relative;z-index:1;font-size:31px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));transition:transform .5s var(--ease)}
+.off-orb{filter:saturate(.2) brightness(1.1);opacity:.6}
+
+/* ---------- habits ---------- */
+.legend{font-size:15px;color:var(--muted);margin:4px 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(min-width:560px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;border-radius:26px;background:var(--glass);border:1px solid var(--gline);backdrop-filter:blur(16px) saturate(160%);box-shadow:var(--shadow);overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s,opacity .4s}
+.tile:hover{transform:translateY(-5px)}
+.tile.on{box-shadow:0 20px 36px -14px var(--g2),var(--shadow)}
+.tile.on .orb{animation:floaty 3.4s ease-in-out infinite}
+.tile.miss{box-shadow:0 20px 36px -14px #c31432,var(--shadow)}
+.tile.miss .orb{--g1:#ff6b7a;--g2:#c31432}
+.tile.off .orb{--g1:#cfc7b2;--g2:#9d957f;opacity:.75}
+.tile.off{opacity:.8}
+.tile.group{grid-column:1/-1;padding:16px}
+.tile.group:hover{transform:none}
+.tile:hover .orb{transform:translateY(-3px) scale(1.05)}
+.tile:hover .ico{transform:rotate(-8deg) scale(1.12)}
+.tile.pop .orb,.pbtn.pop .orb{animation:squash .6s cubic-bezier(.3,1.5,.5,1)}
+.tile.pop .ico,.pbtn.pop .ico{animation:none}
+@keyframes squash{0%{transform:scale(1)}30%{transform:scale(.8,1.14)}60%{transform:scale(1.14,.86)}100%{transform:scale(1)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.tbtn{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px 8px;width:100%;text-align:center}
+.tbtn:focus-visible,.pbtn:focus-visible{outline:3px solid var(--a1);border-radius:20px}
+.nm{font-weight:700;font-size:16px;line-height:1.35}
+.mark{position:absolute;top:10px;inset-inline-start:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:rgba(255,255,255,.95);color:#23324a;box-shadow:0 4px 8px rgba(0,0,0,.2);transform:scale(0);transition:transform .45s var(--ease)}
+.tile.on .mark,.tile.miss .mark,.pbtn.on .mark,.pbtn.miss .mark{transform:scale(1)}
+.tile.miss .mark,.pbtn.miss .mark{color:#c31432}
+.pages{margin:0 12px 12px;background:var(--glass);border:1px solid var(--gline);border-radius:12px;padding:6px 10px;width:calc(100% - 24px);color:var(--ink)}
+.x{position:absolute;bottom:8px;inset-inline-end:8px;border:0;background:rgba(0,0,0,.35);color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer}
+.gh{font-size:20px;font-weight:700;margin:0 2px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px}
+.pbtn{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 10px;border-radius:24px;background:rgba(255,255,255,.3);border:1px solid var(--gline);text-align:center;transition:transform .4s var(--ease),opacity .3s}
+html.dark .pbtn{background:rgba(255,255,255,.06)}
+.pbtn:hover{transform:translateY(-4px)}
+.pbtn:active{transform:scale(.92)}
+.pbtn .orb{width:54px;height:54px;border-radius:18px}
+.pbtn .ico{font-size:26px}
+.pbtn .nm{font-size:15px}
+.pbtn .mark{width:20px;height:20px;font-size:11px;top:7px;inset-inline-start:7px}
+.pbtn.off{opacity:.7}
+.pbtn.off .orb{--g1:#cfc7b2;--g2:#9d957f}
+.pbtn.on .orb{animation:floaty 3.4s ease-in-out infinite}
+.pbtn.miss .orb{--g1:#ff6b7a;--g2:#c31432}
+
+/* ---------- sticky notes (tasks) ---------- */
+.grpHead{display:flex;align-items:center;justify-content:space-between;margin:18px 0 12px}
+.pill2{background:var(--pn);color:#23324a;padding:4px 16px;border-radius:999px;font-weight:700;box-shadow:0 8px 14px -8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6);transform:rotate(-2deg);display:inline-block}
+.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;margin-bottom:6px}
+@media(min-width:620px){.notes-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.note{position:relative;min-width:0;background:linear-gradient(165deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),var(--nc);color:#2b2b2b;padding:26px 12px 12px;border-radius:6px 6px 26px 6px;box-shadow:0 16px 22px -12px rgba(0,0,0,.45);transform:rotate(var(--r));transition:transform .4s var(--ease),filter .3s;min-height:124px;display:flex;flex-direction:column;gap:8px}
+.note:hover{transform:rotate(0) translateY(-5px)}
+.note.done{filter:saturate(.5)}
+.note .pin{position:absolute;top:-9px;left:50%;margin-inline-start:-10px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 10%,var(--pin) 45%,#222 110%);box-shadow:0 5px 6px rgba(0,0,0,.35);animation:floaty 3s ease-in-out infinite}
+.note .chk{align-self:flex-start;width:30px;height:30px;border-radius:10px;border:2px solid #2b2b2b;background:rgba(255,255,255,.7);cursor:pointer;font-weight:700;transition:transform .3s var(--ease)}
+.note .chk:active{transform:scale(.75)}
+.note.done .chk{background:#2b2b2b;color:#fff}
+.note .ntxt{font-size:22px;line-height:1.5;font-weight:700;word-break:break-word}
+.note.done .ntxt{text-decoration:line-through;opacity:.55}
+.note .del{position:absolute;top:6px;inset-inline-end:8px;background:none;border:0;cursor:pointer;opacity:.45;font-size:15px}
+.note .del:hover{opacity:1;color:#c31432}
+.note .carry{font-size:13px;background:rgba(0,0,0,.08);border-radius:99px;padding:1px 9px;align-self:flex-start}
+.empty{opacity:.7;font-size:16px;margin:6px 0;color:var(--muted)}
+.addt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.addt input[name=t],.smallIn,textarea,input[type=date],input[type=file],.addt select{background:rgba(255,255,255,.5);border:1px solid var(--gline);border-radius:16px;color:var(--ink);padding:10px 14px;max-width:100%;transition:box-shadow .25s}
+html.dark .addt input[name=t],html.dark .smallIn,html.dark textarea,html.dark input[type=date],html.dark .addt select{background:rgba(255,255,255,.07)}
+.addt input[name=t]{flex:1 1 170px;font-size:19px;min-width:0}
+.smallIn{width:130px}
+input:focus,textarea:focus,select:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 35%,transparent)}
+.prios{display:flex;gap:6px;flex-wrap:wrap}
+.prios label{cursor:pointer}
+.prios input{display:none}
+.prios span{display:inline-block;padding:6px 12px;border-radius:999px;font-size:15px;border:1px solid var(--gline);transition:transform .3s var(--ease),background .3s}
+.prios input:checked+span{background:var(--c);color:#23324a;transform:scale(1.08);box-shadow:0 6px 12px -6px rgba(0,0,0,.4)}
+
+/* ---------- buttons ---------- */
+.btn,.addt button,.btnRow .btn{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 18px;border-radius:16px;background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;font-weight:700;box-shadow:0 12px 22px -12px var(--a1),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .3s var(--ease),box-shadow .3s;text-align:center}
+.btn:hover,.addt button:hover,.btnRow .btn:hover{transform:translateY(-2px);box-shadow:0 16px 26px -12px var(--a1),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn:active,.addt button:active,.btnRow .btn:active{transform:scale(.95)}
+.btnRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btnRow button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 15px;border-radius:14px;background:var(--glass);border:1px solid var(--gline);font-weight:500;transition:transform .3s var(--ease)}
+.btnRow button:hover{transform:translateY(-2px)}
+.btnRow button:disabled{opacity:.4;cursor:default;transform:none}
+.btnRow .danger{color:#ff5f6d}
+textarea{width:100%;min-height:110px;padding:12px;resize:vertical;margin-top:8px;line-height:1.8;font-size:21px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.q{background:rgba(255,255,255,.35);border:1px dashed var(--gline);border-radius:22px;padding:16px;font-size:22px;line-height:1.8}
+html.dark .q{background:rgba(255,255,255,.05)}
+.prog{height:12px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin:10px 0;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.prog u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a3));box-shadow:0 0 12px color-mix(in srgb,var(--a1) 60%,transparent);transition:width .7s var(--ease)}
+#app.enter .prog u{animation:growx .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:left center}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* ---------- calendar poster ---------- */
+.poster{background:linear-gradient(160deg,var(--pgA),var(--pgB));backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.5);color:var(--pfg);border-radius:30px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px;position:relative}
+.poster::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.35),transparent 35%);opacity:.7}
+.phead{padding:18px 20px 8px;display:flex;justify-content:space-between;align-items:flex-end}
+.mEN{font-size:76px;font-weight:700;line-height:.9;margin:0;color:var(--pfg);text-shadow:0 6px 18px rgba(0,0,0,.2);animation:wob 4s ease-in-out infinite}
+.phr{display:flex;flex-direction:column;align-items:flex-end;font-weight:700;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wdbar{background:color-mix(in srgb,var(--pfg) 92%,transparent);color:var(--pinv);padding:7px 0}
+.wdbar span{font-weight:700;text-align:center;font-size:15px}
+.pgrid{padding:10px;gap:6px}
+.cell{min-width:0;border:0;border-radius:14px;background:color-mix(in srgb,var(--pfg) 12%,transparent);color:var(--pfg);min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:2px;transition:transform .35s var(--ease),background .3s,box-shadow .3s;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.cell:hover{transform:translateY(-3px) scale(1.04)}
+.cell b{font-size:18px}
+.cell.today{background:var(--pfg);color:var(--pinv);animation:softring 2.8s ease-in-out infinite}
+@keyframes softring{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pfg) 40%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+.bar{display:block;width:70%;height:4px;border-radius:9px;background:color-mix(in srgb,var(--pfg) 18%,transparent);overflow:hidden}
+.bar u{display:block;height:100%;background:currentColor;transition:width .8s}
+.cell.today .bar{background:color-mix(in srgb,var(--pinv) 30%,transparent)}
+.cell.today .bar u{background:var(--pinv)}
+.wd{font-size:10px;line-height:1.2;text-align:center;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.notes{background:color-mix(in srgb,var(--pfg) 92%,transparent);color:var(--pinv);text-align:center;font-weight:700;letter-spacing:4px;padding:11px}
+.center{text-align:center}
+
+/* ---------- library ---------- */
+.shelfWrap{margin-bottom:12px}
+.shelfLbl{font-weight:700;font-size:18px;margin:8px 6px 6px}
+.books{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;min-height:200px;padding:34px 12px 0}
+.book{all:unset;box-sizing:border-box;cursor:pointer;width:46px;height:var(--h);flex:0 0 auto;border-radius:4px 6px 6px 4px;background:linear-gradient(90deg,rgba(255,255,255,.35),transparent 30%,rgba(0,0,0,.28)),var(--bc);box-shadow:inset 0 0 0 2px rgba(0,0,0,.12),0 10px 14px -6px rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:10px;transition:transform .4s var(--ease)}
+.book:hover{transform:translateY(-8px) rotate(-3deg)}
+.book.sel{transform:translateY(-14px);box-shadow:inset 0 0 0 2px #fff,0 14px 18px -6px rgba(0,0,0,.5)}
+.book:focus-visible{outline:3px solid var(--a1)}
+.spineTitle{writing-mode:vertical-rl;color:#fff;font-size:17px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.45);max-height:calc(var(--h) - 20px);overflow:hidden}
+.board{height:16px;border-radius:8px;background:linear-gradient(#d09a66,#8a5a33);box-shadow:0 12px 16px -6px rgba(0,0,0,.45);margin:0 6px 18px}
+.pdfwrap{background:#fff;border-radius:16px;padding:10px;overflow:auto;display:flex;justify-content:center;margin-top:8px;box-shadow:0 14px 28px -14px rgba(0,0,0,.5)}
+.pdfwrap canvas{display:block;border-radius:6px}
+.msg{font-size:15px;color:#ff5f6d;margin:8px 0 0}
+
+/* ---------- goals ---------- */
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-top:14px}
+.dot{all:unset;box-sizing:border-box;text-align:center;font-size:13px;font-weight:700;padding:8px 0;border-radius:12px;background:var(--glass);border:1px solid var(--gline);cursor:pointer;transition:transform .3s var(--ease),background .3s}
+.dot:hover{transform:scale(1.1)}
+.dot.on{background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;border-color:transparent;box-shadow:0 6px 12px -6px var(--a1)}
+.dot.now{outline:2px solid var(--a2);outline-offset:1px}
+.dot:disabled{opacity:.35;cursor:default;transform:none}
+.dl{display:flex;align-items:center;gap:10px;margin:8px 0}
+.dl span{min-width:0;flex:1;font-weight:700;word-break:break-word}
+.dl .prog{flex:1;margin:0}
+
+/* ---------- week + lists + settings ---------- */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:6px 0}
+.day{min-width:0;border-radius:20px;background:var(--glass);border:1px solid var(--gline);box-shadow:var(--shadow);padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .35s var(--ease)}
+.day:hover{transform:translateY(-4px)}
+.day small{font-weight:700;font-size:13px}
+.day.now{background:linear-gradient(160deg,var(--a1),var(--a3));color:#fff}
+.cnt{font-size:14px;opacity:.8;font-weight:700}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qc{margin:0;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.li{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px dashed var(--gline)}
+.li .chk{width:32px;height:32px;border-radius:11px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:700;transition:transform .3s var(--ease)}
+.li .chk:active{transform:scale(.8)}
+.li.done .chk{background:var(--ink);color:var(--bg)}
+.li.done .t{text-decoration:line-through;opacity:.5}
+.li .t{flex:1;font-size:21px;min-width:0;word-break:break-word}
+.del{border:0;background:none;cursor:pointer;opacity:.55;font-size:16px}
+.del:hover{opacity:1}
+.setGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.setOpt{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px;border-radius:24px;background:var(--glass);border:1px solid var(--gline);backdrop-filter:blur(16px);box-shadow:var(--shadow);transition:transform .35s var(--ease),box-shadow .35s;min-width:0}
+.setOpt:hover{transform:translateY(-3px)}
+.setOpt:focus-visible{outline:3px solid var(--a1)}
+.setOpt.on{box-shadow:0 0 0 2px var(--a1),var(--shadow)}
+.sws{display:flex;overflow:hidden;border-radius:12px;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.sws i{display:block;width:16px;height:40px}
+.setName{font-weight:700;font-size:17px;line-height:1.2}
+.chkMark{position:absolute;inset-inline-end:12px;top:8px;color:var(--a1);font-weight:700;font-size:18px}
+
+/* ---------- splash ---------- */
+#splash{position:fixed;inset:0;z-index:100;background:linear-gradient(165deg,var(--bg1),var(--bg2));color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;cursor:pointer;transition:opacity .8s,visibility .8s}
+#splash.hide{opacity:0;visibility:hidden}
+.spl{font-size:40px;font-weight:700;text-align:center;line-height:1.5;min-height:150px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 8px}
+.spl.go{animation:grow 2.5s ease-out both}
+.sw{display:inline-block;animation:wpop .8s var(--ease) both;animation-delay:calc(var(--i)*.12s)}
+.sw:nth-child(3n+1){color:var(--a1)}
+.sw:nth-child(3n+2){color:var(--a3)}
+.sw:nth-child(3n){color:var(--ink)}
+.spTap{font-size:15px;opacity:.7;margin:0}
+@keyframes grow{0%{transform:scale(.6);opacity:0}15%{transform:scale(1.05);opacity:1}35%{transform:scale(1)}85%{transform:scale(1.15);opacity:1}100%{transform:scale(1.35);opacity:0}}
+@keyframes wpop{from{transform:translateY(30px) rotate(-12deg) scale(0);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- entrances (on tab switch) ---------- */
+#app.enter>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+#app.enter>*:nth-child(2){animation-delay:.06s}
+#app.enter>*:nth-child(3){animation-delay:.12s}
+#app.enter>*:nth-child(4){animation-delay:.18s}
+#app.enter .tile,#app.enter .day,#app.enter .setOpt{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+#app.enter .note,#app.enter .li{animation:fadeIn .45s ease both}
+#app.enter .val{animation:dash 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ---------- sheet ---------- */
+.sheet{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;z-index:50;left:0;right:0}
+.sheet.open{display:flex}
+.scrim{position:absolute;inset:0;background:rgba(10,8,25,.45);backdrop-filter:blur(3px);animation:fadeIn .3s ease both}
+.panel{position:relative;width:100%;max-width:780px;max-height:90vh;overflow:auto;overflow-x:hidden;background:linear-gradient(165deg,var(--bg1),var(--bg2));color:var(--ink);border-radius:32px 32px 0 0;padding:24px 18px 34px;animation:sheetUp .45s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 -20px 50px -20px rgba(0,0,0,.4)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.closeb{position:absolute;top:14px;inset-inline-end:14px;border:1px solid var(--gline);background:var(--glass);width:36px;height:36px;border-radius:50%;cursor:pointer;transition:transform .35s var(--ease)}
+.closeb:hover{transform:rotate(90deg)}
+.sheetTop{display:flex;align-items:center;gap:16px;margin:8px 0}
+.spark{position:fixed;pointer-events:none;z-index:99;font-size:22px;animation:spark .9s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.3) rotate(120deg);opacity:0}}
+
+@media (hover:hover){.tbtn:hover .tic{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="sphere" cx="34%" cy="28%" r="72%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset=".22" style="stop-color:var(--a1)"/>
+      <stop offset=".7" style="stop-color:var(--a3)"/>
+      <stop offset="1" style="stop-color:var(--a2)"/>
+    </radialGradient>
+    <radialGradient id="sphere2" cx="34%" cy="28%" r="72%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset=".25" style="stop-color:var(--a2)"/>
+      <stop offset="1" style="stop-color:var(--a1)"/>
+    </radialGradient>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color:var(--a1)"/>
+      <stop offset="1" style="stop-color:var(--a3)"/>
+    </linearGradient>
+    <linearGradient id="torus" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color:var(--a3)"/>
+      <stop offset="1" style="stop-color:var(--a2)"/>
+    </linearGradient>
+  </defs>
+</svg>
+<div class="scene" aria-hidden="true">
+  <div class="mesh"></div>
+  <div class="shape s1"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="url(#sphere)"/><ellipse cx="70" cy="60" rx="30" ry="16" fill="#fff" opacity=".55" transform="rotate(-25 70 60)"/></svg></div>
+  <div class="shape s2"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="url(#sphere2)"/><ellipse cx="72" cy="62" rx="26" ry="13" fill="#fff" opacity=".5" transform="rotate(-25 72 62)"/></svg></div>
+  <div class="shape s3"><svg viewBox="0 0 200 200"><ellipse cx="100" cy="100" rx="88" ry="34" fill="none" stroke="url(#torus)" stroke-width="22" transform="rotate(-18 100 100)"/></svg></div>
+  <div class="shape s4"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="url(#sphere)"/><ellipse cx="72" cy="62" rx="24" ry="12" fill="#fff" opacity=".5" transform="rotate(-25 72 62)"/></svg></div>
+  <div class="shape s5"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="url(#sphere2)"/></svg></div>
+  <div class="shape s6"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="url(#sphere)"/></svg></div>
+</div>
+<div id="splash"><div class="spl" id="spl"></div><p class="spTap" id="spTap"></p></div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span class="hz" id="hA" style="--c:var(--a1);--d:0"></span> <span class="hz" id="hB" style="--c:var(--a3);--d:1"></span></h1>
+      <p class="sub" id="todayLbl"></p>
+    </div>
+    <div class="pill" id="monthPill"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="app"></main>
+</div>
+<div class="sheet" id="sheet">
+  <div class="scrim" data-act="close"></div>
+  <div class="panel"><button class="closeb" data-act="close" aria-label="close">✕</button><div id="sheetBody"></div></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const todayK = () => keyOf(new Date());
+const addDays = (k,n) => { const d = parse(k); d.setDate(d.getDate()+n); return keyOf(d); };
+const dayDiff = (a,b) => Math.round((parse(b)-parse(a))/864e5);
+const doy = k => { const d = parse(k); return Math.floor((d - new Date(d.getFullYear(),0,0)) / 864e5) - 1; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,9);
+const isDarkHex = hex => { const c = hex.replace('#',''); const r=parseInt(c.slice(0,2),16), g=parseInt(c.slice(2,4),16), b=parseInt(c.slice(4,6),16); return (0.299*r+0.587*g+0.114*b) < 140; };
+
+// ---------- strings ----------
+const T = {
+ar: {
+  tab_dash:'الداشبورد', tab_cal:'التقويم', tab_hab:'العادات', tab_jour:'اليوميات', tab_goals:'الأهداف', tab_lib:'المكتبة', tab_list:'القوائم', tab_set:'الإعدادات',
+  h_a:'المخطط', h_b:'اليومي', tapAnywhere:'اضغط في أي مكان',
+  splash:['يومك ده فرصة جديدة 🌟','كل خطوة صغيرة بتفرق 💪','إنت قادر تعمل حاجة كبيرة النهارده ✨','يلا بينا نبدأ يوم جامد 🚀'],
+  tapDay:'اضغط على أي يوم عشان تفتح ملاحظاته وعاداته',
+  note_ph:'اكتب ملاحظة...', pin:'+ الصقها', noNotes:'مفيش ملاحظات هنا', carry:'من',
+  prio_high:'مهم جداً', prio_mid:'مهم', prio_low:'مش مهم أوي',
+  legend:'اضغط مرة = تنوّر ✓ · مرتين = أحمر ✕ · تالت مرة = مطفي',
+  edit:'✏️ تعديل', editDone:'خلصت التعديل', prayers:'🕌 الصلوات بالنوافل', pages_ph:'كام صفحة قريت؟',
+  addHabit:'ضيف عادة جديدة', habit_ph:'اسم العادة', add:'+ أضف',
+  dashTitle:'يومك النهارده', dDone:'خلصت', of:'من', journal:'اليومية', written:'اتكتبت', notYet:'لسه',
+  openItems:'عناصر مفتوحة في القوائم', yourNotes:'ملاحظاتك 📌', yourHabits:'عاداتك', yourGoals:'أهدافك 🎯',
+  jTitle:'اليوميات', date:'التاريخ', qToday:'سؤال اليوم 📓', jAns_ph:'جاوب على السؤال...', writeDay:'اكتب عن يومك', jFree_ph:'إيه اللي حصل النهارده؟',
+  goalsTitle:'الأهداف', addGoal:'ضيف هدف 🎯', goal_ph:'اسم الهدف', days_ph:'عدد الأيام', markToday:'علّمت النهارده ✓', markedToday:'اتعلّم النهارده ✓',
+  leftDays:'يوم باقي', soonStart:'يبدأ بعد', ended:'الهدف خلص', noGoals:'مفيش أهداف لسه، ضيف أول هدف فوق', genNotes:'ملاحظات عامة', goalNotes_ph:'أفكار وملاحظات على أهدافك...', del:'امسح',
+  libTitle:'مكتبتي 📚', bookName_ph:'اسم الكتاب', pdfPick:'ارفع PDF 📄', pagesOpt:'عدد الصفحات', addBook:'+ ضيف الكتاب',
+  reading:'لسه بقراها', finished:'خلصتها', want:'عايز أقراها', shelfEmpty:'الرف فاضي',
+  readBtn:'📖 اقرا الكتاب', toReading:'بقراه دلوقتي', toDone:'خلصته ✅', toWant:'عايز أقراه',
+  noPdf:'ارفع الكتاب كـ PDF عشان تقراه هنا', noPages:'حط عدد الصفحات عشان تشوف التقدم', pagesOf:'{c} من {p} صفحة',
+  setPage:'وصلت لصفحة', prev:'السابقة', next:'التالية', page:'صفحة', closeReader:'قفل القارئ ✕',
+  loading:'بيتحمّل الكتاب...', readErr:'مش قادر أفتح الملف ده، جرّب ترفعه تاني',
+  pdfSaveFail:'مش قادر أحفظ الملف في المتصفح ده', pdfCountFail:'الملف اتحفظ بس مش قادر أعرف عدد الصفحات، حط العدد بإيدك',
+  reminders:'⏰ تذكير', places:'📍 أماكن', shopping:'🛒 مشتريات', emptyList:'القايمة فاضية', write_ph:'اكتب...',
+  listsTitle:'القوائم', settingsTitle:'الإعدادات', theme_h:'الثيم ✨', theme_p:'الثيم بيغيّر الألوان والإضاءة والتقويم، والمحتوى نفسه ثابت.',
+  lang_h:'اللغة 🌐', lang_p:'اختار لغة الواجهة. الأسئلة اليومية بتفضل بالعربي.',
+  th_auto:'تلقائي ⏰', th_morning:'صباحي ☀️', th_night:'مسائي 🌙', th_ocean:'محيط 🌊', th_forest:'غابة 🌿', th_rose:'وردي 🌸', th_sand:'رمال 🏜️', th_month:'ألوان الشهر 🗓️',
+  sheetTasks:'مهام', sheetHabits:'عادات', todayHabits:'عادات اليوم', planned:'يوم مخطط', close:'قفل'
+},
+en: {
+  tab_dash:'Dashboard', tab_cal:'Calendar', tab_hab:'Habits', tab_jour:'Journal', tab_goals:'Goals', tab_lib:'Library', tab_list:'Lists', tab_set:'Settings',
+  h_a:'My', h_b:'Planner', tapAnywhere:'Tap anywhere',
+  splash:['Today is a fresh chance 🌟','Every small step counts 💪','You can do something big today ✨',"Let's make it a great day 🚀"],
+  tapDay:'Tap any day to open its notes and habits',
+  note_ph:'Write a note...', pin:'+ Pin it', noNotes:'No notes here', carry:'from',
+  prio_high:'Very important', prio_mid:'Important', prio_low:'Not that important',
+  legend:'Tap once = lit ✓ · twice = red ✕ · third = off',
+  edit:'✏️ Edit', editDone:'Done editing', prayers:'🕌 Prayers with sunnah', pages_ph:'Pages read today?',
+  addHabit:'Add a new habit', habit_ph:'Habit name', add:'+ Add',
+  dashTitle:'Today', dDone:'Done', of:'of', journal:'Journal', written:'Written', notYet:'Not yet',
+  openItems:'open items in lists', yourNotes:'Your notes 📌', yourHabits:'Your habits', yourGoals:'Your goals 🎯',
+  jTitle:'Journal', date:'Date', qToday:"Today's question 📓", jAns_ph:'Answer the question...', writeDay:'Write about your day', jFree_ph:'What happened today?',
+  goalsTitle:'Goals', addGoal:'Add a goal 🎯', goal_ph:'Goal name', days_ph:'Number of days', markToday:'Mark today ✓', markedToday:'Done today ✓',
+  leftDays:'days left', soonStart:'Starts in', ended:'Goal ended', noGoals:'No goals yet, add your first one above', genNotes:'General notes', goalNotes_ph:'Ideas and notes about your goals...', del:'Delete',
+  libTitle:'My library 📚', bookName_ph:'Book title', pdfPick:'Upload PDF 📄', pagesOpt:'Pages', addBook:'+ Add book',
+  reading:'Reading', finished:'Finished', want:'Want to read', shelfEmpty:'Shelf is empty',
+  readBtn:'📖 Read book', toReading:'Reading now', toDone:'Finished ✅', toWant:'Want to read',
+  noPdf:'Upload the book as a PDF to read it here', noPages:'Add the page count to see progress', pagesOf:'{c} of {p} pages',
+  setPage:'I am on page', prev:'Previous', next:'Next', page:'Page', closeReader:'Close reader ✕',
+  loading:'Loading book...', readErr:"Couldn't open this file, try uploading it again",
+  pdfSaveFail:"Couldn't save the file in this browser", pdfCountFail:"Saved, but I couldn't read the page count. Enter it yourself.",
+  reminders:'⏰ Reminders', places:'📍 Places', shopping:'🛒 Shopping', emptyList:'List is empty', write_ph:'Write...',
+  listsTitle:'Lists', settingsTitle:'Settings', theme_h:'Theme ✨', theme_p:'The theme changes colors, light and the calendar. The content stays the same.',
+  lang_h:'Language 🌐', lang_p:'Pick the interface language. Daily questions stay in Arabic.',
+  th_auto:'Auto ⏰', th_morning:'Morning ☀️', th_night:'Night 🌙', th_ocean:'Ocean 🌊', th_forest:'Forest 🌿', th_rose:'Rose 🌸', th_sand:'Sand 🏜️', th_month:'Month colors 🗓️',
+  sheetTasks:'Tasks', sheetHabits:'Habits', todayHabits:"Today's habits", planned:'Planned day', close:'Close'
+}
+};
+const tr = k => (T[S.lang] && T[S.lang][k] !== undefined) ? T[S.lang][k] : (T.ar[k] !== undefined ? T.ar[k] : k);
+const MONTHS = {ar:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'], en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const WDS = {ar:['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'], en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
+const WORDS = [[100,'ممتاز','Excellent','🏆'],[75,'رائع','Great','🔥'],[50,'كويس','Good','👏'],[25,'بداية','Started','🌱'],[1,'قدامك','Ahead','💪']];
+const fmtLong = k => parse(k).toLocaleDateString(S.lang==='en'?'en-US':'ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const hName = h => (S.lang==='en' && h.en) ? h.en : h.name;
+
+// ---------- themes ----------
+const MT = [
+  ['#f7f7f1','#2f5e9e'], ['#5c0f22','#e7a6d8'], ['#7b7f3d','#f6df9c'], ['#e02f33','#2a0a10'],
+  ['#f2c77a','#2a3a92'], ['#e8642b','#fff4e6'], ['#faf1d2','#3d2314'], ['#c85fb8','#2b0d24'],
+  ['#2c3a9c','#ffffff'], ['#5a2e18','#ffc98a'], ['#6fa0d8','#ffffff'], ['#5c1020','#ffc9c9']
+];
+const MONTH_ACC = ['#2f5e9e','#a3286a','#6b6f2a','#c4262a','#2a3a92','#d4531c','#9c7a1e','#8a2f7f','#2c3a9c','#8a4a1a','#3f7cc0','#a3132c'];
+const THEMES = {
+  morning:{bg1:'#ffe9c7',bg2:'#bfe6ff',a1:'#ff7a59',a2:'#ffb703',a3:'#3aafa9',pgA:'#ffd9a8e6',pgB:'#bfe6ffcc',pfg:'#23324a',pinv:'#ffffff'},
+  night:{bg1:'#120f2e',bg2:'#2d1b5e',a1:'#9d8cff',a2:'#ff7ab6',a3:'#63d2ff',pgA:'#1d1f4ee6',pgB:'#2d1b5ecc',pfg:'#f0ecff',pinv:'#14163a'},
+  ocean:{bg1:'#04253a',bg2:'#1f7aa8',a1:'#63d2ff',a2:'#ffd166',a3:'#06d6a0',pgA:'#06263fe6',pgB:'#1f7aa8cc',pfg:'#eaf6ff',pinv:'#06263f'},
+  forest:{bg1:'#0f3327',bg2:'#4fa37a',a1:'#b7f0c8',a2:'#ffb703',a3:'#2f7d57',pgA:'#143d2ce6',pgB:'#4fa37acc',pfg:'#f1fff6',pinv:'#143d2c'},
+  rose:{bg1:'#3d0a24',bg2:'#f06292',a1:'#ff8fab',a2:'#c8b6ff',a3:'#ffd6e0',pgA:'#4a0e2ee6',pgB:'#f06292cc',pfg:'#fff0f5',pinv:'#4a0e2e'},
+  sand:{bg1:'#f6e7c1',bg2:'#e0a96d',a1:'#bb3e03',a2:'#ee9b00',a3:'#005f73',pgA:'#f6e7c1e6',pgB:'#e0a96dcc',pfg:'#3d2c10',pinv:'#fff8e8'}
+};
+const THEME_ORDER = ['auto','morning','night','ocean','forest','rose','sand','month'];
+function monthTheme(m){
+  const c = MT[m][0], acc = MONTH_ACC[m], dark = isDarkHex(c);
+  return {bg1:c, bg2:MONTH_ACC[(m+1)%12], a1:acc, a2:MT[m][1], a3:MONTH_ACC[(m+6)%12], pgA:c+'e6', pgB:acc+'cc', pfg:dark?'#f5f1ff':'#1e1e2a', pinv:dark?'#14163a':'#ffffff', dark};
+}
+function activeTheme(){
+  if (S.theme === 'auto') return (new Date().getHours() >= 6 && new Date().getHours() < 18) ? THEMES.morning : THEMES.night;
+  if (S.theme === 'month') return monthTheme(new Date().getMonth());
+  return THEMES[S.theme] || THEMES.morning;
+}
+function applyTheme(){
+  const v = activeTheme(), r = document.documentElement.style;
+  const dark = v.dark !== undefined ? v.dark : isDarkHex(v.bg1);
+  r.setProperty('--bg1', v.bg1); r.setProperty('--bg2', v.bg2);
+  r.setProperty('--a1', v.a1); r.setProperty('--a2', v.a2); r.setProperty('--a3', v.a3);
+  r.setProperty('--pgA', v.pgA); r.setProperty('--pgB', v.pgB); r.setProperty('--pfg', v.pfg); r.setProperty('--pinv', v.pinv);
+  r.setProperty('--ink', dark ? '#f2eeff' : '#23324a');
+  document.documentElement.classList.toggle('dark', dark);
+}
+
+// ---------- languages / chrome ----------
+const TABS = [
+  {v:'dash', ic:'🏠', g:['#ffb199','#ff0844'], k:'tab_dash'},
+  {v:'cal',  ic:'📅', g:['#a1c4fd','#4f6bd6'], k:'tab_cal'},
+  {v:'hab',  ic:'🔁', g:['#84fab0','#2f9e73'], k:'tab_hab'},
+  {v:'jour', ic:'📓', g:['#fddb92','#d1a300'], k:'tab_jour'},
+  {v:'goals',ic:'🎯', g:['#f093fb','#c2255c'], k:'tab_goals'},
+  {v:'lib',  ic:'📚', g:['#5ee7df','#3b6ccf'], k:'tab_lib'},
+  {v:'list', ic:'📝', g:['#ffd26f','#ff8a00'], k:'tab_list'},
+  {v:'set',  ic:'⚙️', g:['#c3cfe2','#5b6b86'], k:'tab_set'}
+];
+function renderTabs(){
+  $('tabs').innerHTML = TABS.map(t => `<button class="${view===t.v?'on':''}" data-act="tab" data-v="${t.v}" style="--g1:${t.g[0]};--g2:${t.g[1]}"><span class="tic">${t.ic}</span><span>${tr(t.k)}</span></button>`).join('');
+}
+function applyChrome(){
+  const now = new Date();
+  applyTheme();
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === 'en' ? 'ltr' : 'rtl';
+  $('monthPill').textContent = MONTHS[S.lang][now.getMonth()] + ' ' + now.getFullYear();
+  $('todayLbl').textContent = fmtLong(todayK());
+  $('hA').textContent = tr('h_a'); $('hB').textContent = tr('h_b');
+}
+
+const QS = [
+"إيه أكتر حاجة فرحتك النهارده؟","إيه حاجة اتعلمتها النهارده ولو صغيرة؟","إيه اللي خلاك تضحك النهارده؟","إيه أصعب لحظة في يومك وعدّيتها إزاي؟","مين شخص تحس بالامتنان ليه النهارده؟",
+"إيه نعمة ماخدتش بالك منها قبل كده؟","لو تقدر تغيّر حاجة في يومك، هتغيّر إيه؟","إيه المهمة اللي اتأجلت وعايز تبدأها؟","إيه اللي شغل بالك أكتر النهارده؟","إمتى حسيت إنك في أحسن حالاتك النهارده؟",
+"إيه الحاجة اللي عملتها عشان تريح نفسك؟","إيه الكلمة اللي تلخص يومك؟","لو ترجع لأول النهار، هتعمل إيه مختلف؟","إيه الحاجة اللي استنزفت طاقتك؟","إيه الحاجة اللي تستحق تحتفل بيها؟",
+"إيه الهدف اللي قربت منه هذا الأسبوع؟","إيه الخطوة الصغيرة اللي تقدر تعملها بكرة؟","إيه العادة اللي عايز تبطلها؟","إيه العادة اللي عايز تبدأها وتثبتها؟","إيه أكتر حاجة بتتمنى تحققها في السنة دي؟",
+"إيه المكان اللي بتحس فيه بالسكينة؟","مين الشخص اللي محتاج تكلمه قريب؟","إيه الحاجة اللي بتخاف منها وإنت عارف إنها مش هتحصل؟","إيه الحاجة اللي بتعملها كويس ومش بتاخد بالك إنها ميزة؟","إيه اللي ممكن يخليك أسعد بكرة؟",
+"لو فضلت ساعة لنفسك بكرة، هتعملها إيه؟","إيه أكتر قرار صح اتخذته السنة دي؟","إيه أكتر قرار غلط اتعلمت منه؟","إيه الشيء اللي بتعمله بدون ما تحس بيه ومريح ليك؟","إيه الحاجة اللي بتستمتع بيها ومش بتعملها كفاية؟",
+"إيه أول حاجة هتفكر فيها لما تصحى بكرة؟","إيه اللي كان ممكن يخلي يومك أحسن؟","إيه الحاجة اللي اتعلمتها من شخص تاني النهارده؟","إيه الفكرة اللي جات في بالك النهارده وعايز تحتفظ بيها؟","إيه الحاجة اللي تستاهل تشكر ربنا عليها النهارده؟",
+"إيه أكتر حاجة بتحبها في شغلك؟","إيه أكتر حاجة بتكرهها في روتينك؟","إيه اللي محتاج تبطل تقول لنفسك؟","إيه الكلام اللي نفسك تسمعه من حد؟","إيه المكسب الصغير اللي حققته الأسبوع ده؟",
+"لو عندك يوم كامل بدون شغل، هتقضيه إزاي؟","إيه الصداقة اللي محتاج تعتني بيها أكتر؟","إيه اللي بتحبه في نفسك؟","إيه المكان اللي نفسك تسافر له؟","إيه الكتاب اللي نفسك تقراه السنة دي؟",
+"إيه أكتر حاجة بتفتكرها من طفولتك وبتفرحك؟","إيه المهارة اللي نفسك تتقنها؟","إيه الحاجة اللي بتعمل لها تأجيل ومش عارف ليه؟","إيه الحدود اللي محتاج تحطها لنفسك؟","إيه أكتر حاجة بتقلقك دلوقتي؟",
+"إيه الحاجة اللي ساعدتك النهارده وإنت ماخدتش بالك؟","إيه الخطأ اللي ممكن تصلحه النهارده؟","إيه أحسن نصيحة اتقالت لك؟","إيه اللي محتاج تسامح نفسك عليه؟","إيه الحاجة اللي بتحبها في بيتك؟",
+"إيه الشغل اللي خلص النهارده ومحتاج تفتخر بيه؟","إيه الحاجة اللي بتحب تتعلمها بالليل؟","إيه أكتر ساعة بتحس فيها بالتركيز؟","إيه الحاجة اللي محتاجها عشان تحس إنك مرتاح؟","إيه الصورة اللي في بالك لأحسن نسخة من نفسك؟",
+"إيه الخبرة اللي غيرت نظرتك للحياة؟","إيه الصفة اللي عايز تقويها؟","إيه الحاجة اللي بتعملها عشان تبان قدام الناس وإنت مش مبسوط بيها؟","إيه الحاجة اللي اتكلمت فيها مع نفسك النهارده؟","إيه أكتر لحظة ضحكت فيها من قلبك مؤخراً؟",
+"إيه الهدف المادي اللي عايز توصله؟","إيه أكتر عادة بتفرق في حياتك؟","إيه الشيء اللي بتتعلم منه ومش بتتكلم عنه؟","إيه الحاجة اللي عايز تتذكرها بعد عشر سنين من اليوم ده؟","إيه الشخص اللي بتتمنى تقضي معاه وقت أكتر؟",
+"إيه الحاجة اللي بتحب تعملها في الويكند؟","إيه الشيء اللي بتحتاج تتعلم تقوله لأ له؟","إيه أكتر حاجة بتقدرها في أصحابك؟","إيه الحاجة اللي بتحس إنها بتاخد من وقتك ومش بتستاهل؟","إيه القيمة اللي عايز تعيش بيها؟",
+"إيه الحلم اللي لسه بتفكر فيه ومتجرأتش تبدأ؟","إيه أول خطوة تقدر تاخدها النهارده للحلم ده؟","إيه المخاوف اللي بتحاول تهرب منها؟","إيه الحاجة اللي بتقدر تعملها كويس وعايز تعملها أكتر؟","إيه الشيء اللي بيخليك تحس بالفخر؟",
+"إيه الكتب أو البودكاست اللي أثّرت فيك؟","إيه الحاجة اللي اتعلمتها من غلطة؟","إيه الفرق اللي بتحاول تعمله في حياة حد؟","إيه الشيء اللي بتحبه في مكانك دلوقتي؟","إيه أسوأ سيناريو محتمل وإزاي تتعامل معاه؟",
+"إيه الحاجة اللي بتتمنى تقولها لحد قريب منك؟","إيه عادة بتحسسك إنك أحسن؟","إيه أكتر وقت بتحس فيه بالراحة؟","إيه الحاجة اللي عملتها النهارده وكانت أصعب ما تتوقع؟","إيه المشروع اللي نفسك تبدأه؟",
+"إيه أكتر حاجة اتعلمتها عن نفسك السنة دي؟","إيه المكان اللي بتحس فيه إنك في البيت؟","إيه الشيء اللي بيضايقك وممكن تحله؟","إيه أكتر لحظة اتفاجأت فيها بنفسك؟","إيه الحاجة اللي بتتمنى تكون عليها بعد سنة؟",
+"إيه الحاجة اللي بتعملها ومش بتتوقع منها أي مقابل؟","إيه المجهود اللي بذلته النهارده وماحدش شافه؟","إيه الحاجة اللي ساعدتك تتطور؟","إيه الحاجة اللي بتشغلك في الفترة دي؟","إيه أكتر حاجة بتقدرها في الناس حواليك؟",
+"إيه المهمة اللي كنت هتأجلها بس عملتها؟","إيه الشيء اللي بتسمعه باستمرار ويفضلك؟","إيه العادة اللي بتقلقك إنها بتتكرر؟","إيه الشيء اللي بتحس إنك اتغيرت فيه؟","إيه اللي بيخليك تحس بالأمان؟",
+"إيه أصعب قرار قدامك دلوقتي؟","إيه المعلومة اللي عايز تفتكرها من اليوم ده؟","إيه الحاجة اللي محتاج تعرفها أكتر عن نفسك؟","إيه الشيء اللي بتحب تتكلم فيه بالساعات؟","إيه الشيء اللي بتحس بيه لما تكمل مهمة كبيرة؟",
+"إيه أحسن يوم عدى عليك السنة دي وليه؟","إيه أكتر حاجة بتحب تاكلها وبتحسسك بالدفا؟","إيه الحاجة اللي عايز تكتشفها في نفسك؟","إيه الشيء اللي بيخليك تنسى الوقت؟","إيه النجاح الصغير اللي تستاهل تحتفل بيه؟",
+"إيه الحاجة اللي عملتها النهارده وكان نفسك تعملها من زمان؟","إيه الشيء اللي بتحاول تتعلمه بصبر؟","إيه النقد اللي سمعته وفادك؟","إيه أكتر حاجة بتقدرها في شخصيتك؟","إيه الحاجة اللي تحب تشوفها في نفسك بعد شهر؟",
+"إيه الشيء اللي بيخليك تقوم من السرير بحماس؟","إيه الشيء اللي بيخليك تحس بالضيق بسرعة؟","إيه الحاجة اللي بتعملها عشان تقرب من هدفك؟","إيه الفكرة اللي بتحب تفكر فيها قبل النوم؟","إيه الحاجة اللي اتعلمتها عن الصبر؟",
+"إيه أكتر شخص بيلهمك؟","إيه المشهد اللي عايز تفتكره من اليوم ده؟","إيه الحاجة اللي بتستنى بفارغ الصبر؟","إيه الحاجة اللي نفسك تشيلها من حياتك؟","إيه الحاجة اللي بتحب تكون عندك دايما؟",
+"إيه الحاجة اللي بتعملها عشان تفضل بسيط؟","إيه الشيء اللي بتحس إنه بيفرق معاك في الشغل؟","إيه أكتر حاجة بتحب تتعلم عنها؟","إيه الطريقة اللي بتريح بيها دماغك؟","إيه الشيء اللي بتحب تسمعه في الصبح؟",
+"إيه الحاجة اللي بتبص لها كتير بس بتعتبرها مش مهمة؟","إيه أكتر لحظة حسيت فيها إنك في مكانك الصح؟","إيه أول حلم اتذكرته من طفولتك؟","إيه الشيء اللي بتحب تعمله بإيدك؟","إيه أكتر حاجة بتبقى فخور بيها في نفسك؟",
+"إيه الحاجة اللي عايز تقولها لنفسك بعد سنة؟","إيه الشيء اللي بيحسسك إن الوقت بيجري؟","إيه أكتر حاجة بتشجعك على الاستمرار؟","إيه الحاجة اللي مش هتتكرر تاني وعايز تفتكرها؟","إيه المشروع الصغير اللي تقدر تبدأه النهارده؟",
+"إيه الحاجة اللي عايز تسيبها ورا ضهرك؟","إيه أكتر تحدي واجهته الأسبوع ده؟","إيه الشيء اللي بتحب تسمعه في الموسيقى؟","إيه أكتر حاجة بتخليك تحس إنك حي؟","إيه السؤال اللي نفسك حد يسألهولك؟",
+"إيه الحاجة اللي اتعلمتها من مشكلة واجهتها؟","إيه أكتر حاجة بتقدرها في صحتك؟","إيه الكلمة اللي بتحب تقولها لنفسك كل صبح؟","إيه الحاجة اللي بتحب تعملها مع أهلك؟","إيه أكتر حاجة بتتمنى تتعلمها قبل آخر السنة؟",
+"إيه المهمة اللي خلصتها وكانت بتشغل بالك؟","إيه الشيء اللي بيخليك تتعلم أكتر؟","إيه الحاجة اللي بتعملها عشان تفضل مرتب؟","إيه أكتر لحظة فخرتك في الشهر ده؟","إيه الشيء اللي تحب تبدأه مع أول الأسبوع؟",
+"إيه الحاجة اللي بتحب تتفرج عليها وبتريحك؟","إيه الفكرة اللي بتحب تكتبها عن نفسك؟","إيه الشيء اللي بتحب تغيّره في بيتك؟","إيه أكتر حاجة بتحب تشتريها وبتفرحك؟","إيه الحاجة اللي بتتكلم عنها كتير وماعملتهاش؟",
+"إيه أكتر حاجة بتحسسك بالملل؟","إيه أكتر شيء بتحب تعمله في وقت فراغك؟","إيه الحاجة اللي عندك ومش بتقدرها كفاية؟","إيه الشيء اللي بتحب تسمعه من أصحابك عنك؟","إيه الحاجة اللي بتقلق منها وممكن تتحكم فيها؟",
+"إيه الحاجة اللي بتتوقعها من نفسك النهارده؟","إيه أكتر حاجة بتحب تتعلمها من الناس؟","إيه المشوار اللي بتحس إنه مريح بالنسبة لك؟","إيه أكتر حاجة بتحب ترجع لها لما تتعب؟","إيه الشيء اللي بتحب تقدمه للناس حواليك؟",
+"إيه الحاجة اللي بتعملها كل أسبوع وبتحسسك بالراحة؟","إيه الحاجة اللي بتحب تخليها عادة يومية؟","إيه أكتر حاجة بتحس إنها بتفرق معاك؟","إيه الطريقة اللي بتحب تتعلم بيها؟","إيه الحاجة اللي بتتمنى تعرفها عن نفسك؟",
+"إيه الجملة اللي بتحب تفتكرها لما تكون متضايق؟","إيه الحاجة اللي خلتك تبتسم النهارده؟","إيه الشيء اللي بتحب تكون معاه في الأوقات الصعبة؟","إيه الشيء اللي بتحب تعمله مع صاحبك؟","إيه الحاجة اللي تقدر تتعلمها في نص ساعة؟",
+"إيه أكتر حاجة بتحسسك إنك بتتقدم؟","إيه الحاجة اللي اتعلمتها من تعب؟","إيه الشيء اللي بتحب تحققه الشهر الجاي؟","إيه الحاجة اللي بتتمنى تعيشها بشكل أعمق؟","إيه الشيء اللي بتحبه في أيامك الهادية؟",
+"إيه الحاجة اللي بتعملها عشان تفضل قريب من أهلك؟","إيه الشيء اللي بتحب تعمله بعد الشغل؟","إيه الحاجة اللي بتحب تكون عندك كل يوم؟","إيه أكتر لحظة حسيت فيها بالحب النهارده؟","إيه أكتر شيء بتحب تتعلمه عن الناس؟",
+"إيه الحاجة اللي بتحب تطبخها وتفرحك؟","إيه أكتر حاجة بتحسسك بالأمان في الشغل؟","إيه الشيء اللي بتحب تقراه في الصبح؟","إيه أكتر حاجة بتحب تفكر فيها في المستقبل؟","إيه القرار اللي محتاج تاخده الأسبوع ده؟",
+"إيه الحاجة اللي بتحب تكون مختلف فيها؟","إيه أكتر حاجة بتحب تبص لها بالليل؟","إيه الحاجة اللي بتحس إنها ناقصة في يومك؟","إيه الحاجة اللي بتحب تعملها بدون ما حد يطلب؟","إيه أكتر حاجة بتحب تقولها عن نفسك؟",
+"إيه الحاجة اللي بتقولها لنفسك لما تغلط؟","إيه الشيء اللي بيضايقك في الزحمة؟","إيه الحاجة اللي بتحب تعملها في الصيف؟","إيه أكتر حاجة بتحب تحافظ عليها؟","إيه الشيء اللي تحب تختبره لأول مرة؟",
+"إيه الحاجة اللي بتعملها عشان تفضل بعيد عن التوتر؟","إيه الشيء اللي بتتمنى يحصل في حياتك خلال شهر؟","إيه أكتر حاجة بتحب تعملها في الصباح؟","إيه الحاجة اللي اتعلمتها من الصمت؟","إيه أكتر حاجة بتحب ترتاح فيها؟",
+"إيه أكتر حاجة بتبسطك في الحياة اليومية؟","إيه الحاجة اللي عايز تحسن فيها علاقتك بنفسك؟","إيه الشيء اللي بتحب تكون مستعد له بكرة؟","إيه أكتر حاجة بتحس إنك بتفتقدها؟","إيه الشيء اللي بتحب تعمله عشان تكتشف نفسك؟",
+"إيه الحاجة اللي بتحب تعملها ومش بتعملها كفاية؟","إيه الصورة اللي بتتخيلها لحياتك بعد خمس سنين؟","إيه أكتر حاجة بتحب تشتغل عليها؟","إيه المكان اللي بتحس إنك بتلاقي نفسك فيه؟","إيه الحاجة اللي بتتمنى تسمعها من الناس عنك؟",
+"إيه الشيء اللي بتحب تتعلمه عن إدارة وقتك؟","إيه أكتر حاجة بتحسسك بالرضا؟","إيه الحاجة اللي بتحب تقدمها لمجتمعك؟","إيه أكتر حاجة بتقدرها في بيتك؟","إيه المشروع اللي بتفكر تحققه في المستقبل؟",
+"إيه المهمة اللي خليتها أولوية النهارده؟","إيه أكتر حاجة بتحب تعملها بعد ما تخلص يومك؟","إيه الحاجة اللي بتحس إنها بتحتاج وقت أكتر؟","إيه أكتر حاجة بتخليك تحس بالحماس؟","إيه أكتر شيء بتتمنى تتعلمه قبل ما تكبر؟",
+"إيه الحاجة اللي عايز تعملها عشان تكتسب ثقة نفسك؟","إيه الشيء اللي بيخليك تصبر؟","إيه الحاجة اللي بتحب تتعلم منها الحياة؟","إيه الحاجة اللي بتحب تشوفها في عيون الناس عنك؟","إيه أكتر حاجة بتحب تفتخر بيها في أهلك؟",
+"إيه أكتر لحظة بتحس فيها بالسلام؟","إيه الحاجة اللي بتحب تعملها عشان تفكر بوضوح؟","إيه الشيء اللي بتحب تتعلمه من المشي؟","إيه أكتر حاجة بتحبها في نفسك؟","إيه الحاجة اللي عايز تفضل فيها دايما؟",
+"إيه الشيء اللي بيخليك تتقدم في شغلك؟","إيه أكتر حاجة بتحس إنها بتعطيك طاقة؟","إيه الحاجة اللي بتحب تحافظ عليها في علاقتك بالناس؟","إيه الحاجة اللي بتحب تكون أحسن فيها كل يوم؟","إيه أكتر شيء بتحب تفكر فيه قبل الفجر؟",
+"إيه الفكرة اللي عايز تبدأ تنفذها الأسبوع الجاي؟","إيه الشيء اللي بيخليك تحب نفسك أكتر؟","إيه الحاجة اللي اتعلمتها عن الصداقة؟","إيه أكتر لحظة حسيت فيها إنك مش لوحدك؟","إيه الحاجة اللي عايز تتعلم تقولها بوضوح؟",
+"إيه أكتر حاجة بتحب تفتكرها من السنة دي؟","إيه الشيء اللي عايز تعرف عنه أكتر؟","إيه الحاجة اللي بتحب تكون أول حد يعرفها؟","إيه الحاجة اللي بتحب تعملها عشان تبقى مبسوط؟","إيه أكتر حاجة بتحس بيها في جسمك لما تتحرك؟",
+"إيه الفكرة اللي نفسك تطورها؟","إيه الشيء اللي بتحب تعمله بالليل؟","إيه أكتر حاجة بتحب تكتبها؟","إيه الحاجة اللي عايز تسيبها بعد ما تخلص السنة؟","إيه أكتر شيء بتحب تحفظه؟",
+"إيه الحاجة اللي بتحب تكون عليها كل يوم؟","إيه أكتر حاجة بتحس إنك بتعرفها كويس؟","إيه الشيء اللي بتحبه في مدينتك؟","إيه الحاجة اللي بتحبها في شغلك؟","إيه أكتر حاجة بتحب تحكيها لحد؟",
+"إيه الحاجة اللي بتحس بيها لما تنجح في حاجة صغيرة؟","إيه الشيء اللي عايزك تعمله بكرة بالذات؟","إيه أكتر حاجة بتحب تكون مسؤول عنها؟","إيه الحاجة اللي بتحب تعرفها عن الناس؟","إيه الحاجة اللي بتقربك لربنا؟",
+"إيه أكتر حاجة بتحب تفكر فيها لما تكون لوحدك؟","إيه الحاجة اللي بتحس إنها بتشدك لتحت؟","إيه الشيء اللي بيضايقك في روتينك؟","إيه الحاجة اللي بتحب تكون أكتر صبر عليها؟","إيه أكتر لحظة بتحس فيها بالنجاح؟",
+"إيه الحاجة اللي بتحب تتعلمها عن الناس اللي حواليك؟","إيه الشيء اللي بيخليك تحس بالفرح؟","إيه أكتر حاجة بتحب تفكر فيها لما تتكلم مع حد؟","إيه الحاجة اللي بتحب تكون مختلفة فيها؟","إيه أكتر شيء بتحب تكتشفه؟",
+"إيه الحاجة اللي بتحس إنها بتعوزك دلوقتي؟","إيه أكتر حاجة بتحب تستمتع بيها في الأكل؟","إيه الشيء اللي بتحب تسمعه وقت الزعل؟","إيه أكتر شيء بتحس إنك اتعلمته؟","إيه الحاجة اللي عايز تفضل تتعلمها طول الحياة؟",
+"إيه الحاجة اللي بتحب تعملها مع الناس اللي بتحبهم؟","إيه أكتر حاجة بتحب تحقق فيها التوازن؟","إيه الشيء اللي بتحب تخلص منه؟","إيه أكتر لحظة حسيت فيها إنك بتكبر؟","إيه الحاجة اللي تحب تكون أحسن فيها بعد شهر؟",
+"إيه الحاجة اللي بتحب تقولها لنفسك قبل النوم؟","إيه أكتر حاجة بتقدرها في وقتك؟","إيه الشيء اللي بتحب تحميه؟","إيه الحاجة اللي بتحس إنها بتشغلك في الليل؟","إيه أكتر حاجة بتحب تكون جاهز ليها؟",
+"إيه الحاجة اللي بتحس إنها بتطور مهاراتك؟","إيه أكتر حاجة بتحسسك بالرضا عن نفسك؟","إيه الشيء اللي بتحب تعمله عشان تبقى صحتك كويسة؟","إيه أكتر حاجة بتحس إنك بتحبها بجد؟","إيه الحاجة اللي عايز تشوفها في يومك الجاي؟",
+"إيه أكتر حاجة بتحب تخليها أولوية؟","إيه الشيء اللي بيخليك تحس بالطمأنينة؟","إيه الحاجة اللي بتتمنى تكون اتعلمتها بدري؟","إيه أكتر حاجة بتحب تقولها لصاحبك المقرب؟","إيه الشيء اللي عايز تعرفه عن نفسك دلوقتي؟",
+"إيه أكتر حاجة بتحب تكتسبها من أهلك؟","إيه الشيء اللي بتحب تخليه يكون جزء من روتينك؟","إيه الحاجة اللي بتحس إنها بتعلمك حاجة جديدة؟","إيه أكتر حاجة بتخليك تفكر بعمق؟","إيه الحاجة اللي بتتمنى تسيبها للناس بعدك؟",
+"إيه الشيء اللي بتحب تتعلمه من أخطاء الناس؟","إيه أكتر لحظة بتحس فيها إنك محبوب؟","إيه الحاجة اللي بتحب تكون لها أثر في حياة الناس؟","إيه الشيء اللي بيخليك تفتخر بنفسك أكتر؟","إيه أكتر حاجة بتحب تعملها في الشتاء؟",
+"إيه الحاجة اللي بتحب تكون بدايتها النهارده؟","إيه أكتر حاجة بتحب تفتكرها من الشهر ده؟","إيه الشيء اللي بتحس إنه بيحتاج صبرك؟","إيه الحاجة اللي بتحب تسأل نفسك عنها كل يوم؟","إيه أكتر حاجة بتحب تقدمها لنفسك كهدية؟",
+"إيه الحاجة اللي بتحب تكون أول حاجة تعملها في الصبح؟","إيه الشيء اللي بيخليك تحس إنك مفيد؟","إيه الحاجة اللي بتحب تخلي بيتك يكون عليها؟","إيه أكتر حاجة بتحب تشوفها في الناس؟","إيه الشيء اللي بتحب تعمله عشان تكون جاهز للتغيير؟",
+"إيه الحاجة اللي بتحب تكتشفها عن نفسك الشهر ده؟","إيه أكتر لحظة حسيت فيها بالقوة؟","إيه الشيء اللي بتحس إنه بيكسر روتينك؟","إيه الحاجة اللي بتحب تفضلها على أي حاجة تانية؟","إيه أكتر حاجة بتحب تحافظ عليها من غير ما تتعب؟",
+"إيه الحاجة اللي بتحب تكون أول حد تتكلم معاه بكرة؟","إيه الشيء اللي بيخليك تحس بالحرية؟","إيه أكتر حاجة بتحب تحكي عنها لحد غريب؟","إيه الحاجة اللي بتحس إنها بتحتاج منك اهتمام؟","إيه أكتر شيء بتحب تعمله بجد؟",
+"إيه الحاجة اللي بتحب تكون مصدر فرح ليها؟","إيه أكتر حاجة بتقولها لنفسك لما تحس بالإرهاق؟","إيه الشيء اللي بتحب تكتبه في دفترك بكرة؟","إيه الحاجة اللي بتحب تكون عليها في آخر السنة؟","إيه أكتر حاجة بتحب تحققها في الشهر الجاي؟",
+"إيه الحاجة اللي بتحب تعملها عشان تكون صاحبك لنفسك؟","إيه الشيء اللي بتحس إنك بتحتاجه أكتر؟","إيه أكتر حاجة بتحب تقولها عن يومك؟","إيه الحاجة اللي بتحب تستمر فيها؟","إيه أكتر لحظة بتتمنى ترجع فيها؟",
+"إيه أحسن حاجة حصلت لك السنة دي؟","إيه أصعب حاجة واجهتها السنة دي؟","إيه الحاجة اللي اتعلمتها من السنة دي؟","إيه الحاجة اللي بتتمنى تعملها قبل نهاية السنة؟","إيه أكتر حاجة بتحب تفتكرها من السنة اللي فاتت؟",
+"إيه الحاجة اللي بتحب تعملها بكرة عشان تبدأ صح؟","إيه أكتر حاجة بتحب تحافظ عليها من السنة دي؟","إيه الشيء اللي عايز تسيبه في السنة الجاية؟","إيه أكتر حاجة بتحلم بيها في السنة الجاية؟","إيه الحاجة اللي بتحب تكون مختلفة فيها في السنة الجاية؟",
+"إيه أهم درس اتعلمته النهارده؟","إيه أكتر حاجة هتفتكرها من يومك ده؟","إيه الكلمة اللي تختار تبدأ بيها بكرة؟","إيه أكتر حاجة بتحب تكون شكرتها النهارده؟","إيه الخطوة اللي هتخليك أقرب لنفسك؟"
+];
+
+// ---------- state ----------
+const DEFAULT_HABITS = [
+  {id:'quran',  name:'ورد قراءة القرآن', en:'Quran recitation', icon:'📖', c:['#43e97b','#38f9d7']},
+  {id:'fajr',    group:'prayers', name:'الفجر بسنته',  en:'Fajr + sunnah',    icon:'🌅', c:['#ffb199','#ff0844']},
+  {id:'dhuhr',   group:'prayers', name:'الظهر بسنته',  en:'Dhuhr + sunnah',   icon:'☀️', c:['#fddb92','#d1a300']},
+  {id:'asr',     group:'prayers', name:'العصر بسنته',  en:'Asr + sunnah',     icon:'🌤️', c:['#a1c4fd','#4f6bd6']},
+  {id:'maghrib', group:'prayers', name:'المغرب بسنته', en:'Maghrib + sunnah', icon:'🌇', c:['#ffecd2','#fc7b45']},
+  {id:'isha',    group:'prayers', name:'العشاء بسنته', en:'Isha + sunnah',    icon:'🌃', c:['#5ee7df','#3b6ccf']},
+  {id:'adhkar', name:'أذكار الصباح والمساء', en:'Morning & evening adhkar', icon:'📿', c:['#f7971e','#ffd200']},
+  {id:'qiyam',  name:'قيام الليل', en:'Night prayer (qiyam)', icon:'🌙', c:['#4e54c8','#8f94fb']},
+  {id:'study',  name:'مذاكرة', en:'Study', icon:'✏️', c:['#fa709a','#fee140']},
+  {id:'podcast',name:'سماع بودكاست', en:'Listen to a podcast', icon:'🎧', c:['#30cfd0','#7b4397']},
+  {id:'book',   name:'قراءة في الكتاب', en:'Reading', icon:'📚', c:['#a18cd1','#fbc2eb']},
+  {id:'gym',    name:'الجيم', en:'Gym', icon:'🏋️', c:['#ff6a00','#ee0979']}
+];
+const PAL = [['#43e97b','#38f9d7'],['#667eea','#764ba2'],['#f7971e','#ffd200'],['#4e54c8','#8f94fb'],['#fa709a','#fee140'],['#30cfd0','#7b4397'],['#a18cd1','#fbc2eb'],['#ff6a00','#ee0979'],['#84fab0','#8fd3f4'],['#f093fb','#f5576c']];
+const PRIO = {high:{carry:true,note:'#ffc2cf',pin:'#e63946'}, mid:{carry:true,note:'#fff1a8',pin:'#f4a261'}, low:{carry:false,note:'#bfe8ff',pin:'#2a9d8f'}};
+const ORDER = {high:0, mid:1, low:2};
+const BOOKC = ['#e63946','#2a9d8f','#264653','#e9c46a','#f4a261','#8338ec','#06d6a0','#118ab2','#ef476f','#ffd166'];
+const ICONS = ['⭐','💪','🧘','🎨','💧','🌿','🎯','☕','🍎','🧠'];
+
+const S = { habits: DEFAULT_HABITS.slice(), habitLog: {}, pages: {}, tasks: [], journal: {}, goals: '', goalList: [], lists: {}, books: [], theme: 'auto', lang: 'ar', v: 3 };
+try { const raw = localStorage.getItem('dailyPlanner.v1'); if (raw) Object.assign(S, JSON.parse(raw)); } catch(e) {}
+if (!S.v || S.v < 3) {
+  const cust = (S.habits || []).filter(h => !DEFAULT_HABITS.some(d => d.id === h.id)).map(h => ({...h, c: h.c || PAL[0]}));
+  S.habits = DEFAULT_HABITS.concat(cust); S.v = 3;
+}
+S.habits = S.habits.map(h => { const d = DEFAULT_HABITS.find(x => x.id === h.id); return d ? {...h, en:d.en, group:d.group, icon:h.icon || d.icon, c:h.c || d.c} : h; });
+S.books = S.books || []; S.goalList = S.goalList || []; S.theme = S.theme || 'auto'; S.lang = S.lang || 'ar';
+S.lists = Object.assign({reminders:[], places:[], shopping:[]}, S.lists || {});
+function save(){ try { localStorage.setItem('dailyPlanner.v1', JSON.stringify(S)); } catch(e) {} }
+
+// ---------- PDF storage (IndexedDB) and pdf.js ----------
+let DBP = null;
+function openDB(){
+  if (DBP) return DBP;
+  DBP = new Promise((res, rej) => {
+    const r = indexedDB.open('dailyPlannerPdfs', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('pdfs');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return DBP;
+}
+async function putPdf(id, blob){ const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction('pdfs','readwrite'); tx.objectStore('pdfs').put(blob, id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+async function getPdf(id){ const db = await openDB(); return new Promise((res, rej) => { const q = db.transaction('pdfs','readonly').objectStore('pdfs').get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error); }); }
+async function delPdf(id){ const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction('pdfs','readwrite'); tx.objectStore('pdfs').delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+async function loadPdf(blob){
+  if (!window.pdfjsLib) throw new Error('nolib');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  return pdfjsLib.getDocument({data: await blob.arrayBuffer()}).promise;
+}
+
+// ---------- sounds (synthesized) ----------
+let AC = null;
+function tone(f, d, type, vol, when){
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + (when || 0);
+    o.type = type || 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(vol || 0.15, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+    o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + d + 0.02);
+  } catch(e) {}
+}
+const sfx = {
+  on:   () => { tone(660, 0.12, 'sine', 0.15); tone(990, 0.16, 'triangle', 0.12, 0.06); },
+  miss: () => tone(220, 0.2, 'sawtooth', 0.08),
+  off:  () => tone(330, 0.1, 'square', 0.06),
+  done: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.3, 'triangle', 0.14, i*0.09)),
+  pop:  () => tone(880, 0.08, 'sine', 0.1)
+};
+
+// ---------- view state ----------
+let view = 'cal', curSheet = null, jk = todayK(), listTab = 'reminders', editMode = false, popId = null, bookSel = null, libMsg = '';
+let RD = {id:null, doc:null, page:1, err:false, loading:false, tok:0};
+let lastKey = todayK(), lastM = new Date().getMonth();
+const emptyReader = () => ({id:null, doc:null, page:1, err:false, loading:false, tok:0});
+
+// ---------- tasks + habits ----------
+const hState = (k,id) => (S.habitLog[k] || {})[id] || 0;
+const carries = t => PRIO[t.prio].carry;
+const visible = (t,k) => t.created <= k && (t.created === k || (carries(t) && (!t.done || t.doneOn >= k)));
+const isDone = (t,k) => !!t.done && t.doneOn === k;
+function dayTasks(k){
+  return S.tasks.filter(t => visible(t,k)).sort((a,b) => ORDER[a.prio]-ORDER[b.prio] || (isDone(a,k)?1:0)-(isDone(b,k)?1:0) || a.created.localeCompare(b.created));
+}
+function stats(k){
+  const ts = dayTasks(k), hd = S.habits.filter(h => hState(k,h.id) === 1).length;
+  const tDone = ts.filter(t => isDone(t,k)).length;
+  const done = tDone + hd, total = ts.length + S.habits.length;
+  return { done, total, pct: total ? Math.round(done/total*100) : 0, tDone, tTotal: ts.length, hDone: hd, hTotal: S.habits.length };
+}
+function dayWord(k){
+  const st = stats(k), today = todayK(), en = S.lang === 'en';
+  if (k > today) return null;
+  if (st.pct === 0) return k === today ? {w: en ? "Let's go" : 'يلا بينا', e:'🚀'} : {w: en ? 'Empty' : 'فاضي', e:'😶'};
+  const hit = WORDS.find(x => st.pct >= x[0]);
+  let r = {w: en ? hit[2] : hit[1], e: hit[3]};
+  const pr = S.habits.filter(h => h.group === 'prayers');
+  if (pr.length && pr.every(h => hState(k,h.id) === 1) && st.pct >= 50) r = {w: en ? 'Blessed' : 'بركة', e:'🕌'};
+  return r;
+}
+
+// ---------- goals ----------
+function goalInfo(g){
+  const k = todayK(), end = addDays(g.start, g.days-1);
+  const done = Object.keys(g.log).filter(d => g.log[d] && d >= g.start && d <= end).length;
+  const pct = Math.min(100, Math.round(done/g.days*100));
+  const state = k < g.start ? 'soon' : (k > end ? 'ended' : 'active');
+  const left = state === 'active' ? dayDiff(k,end)+1 : (state === 'soon' ? dayDiff(k,g.start) : 0);
+  return {end, done, pct, state, left, todayOn: !!g.log[k]};
+}
+function goalCard(g){
+  const i = goalInfo(g), k = todayK();
+  const dots = Array.from({length: g.days}, (_, n) => {
+    const d = addDays(g.start, n), on = !!g.log[d];
+    return `<button class="dot ${on?'on':''} ${d===k?'now':''}" ${d>k?'disabled':''} data-act="gday" data-id="${g.id}" data-k="${d}" title="${d}">${n+1}</button>`;
+  }).join('');
+  const stateTxt = i.state === 'active' ? `${i.left} ${tr('leftDays')}` : (i.state === 'soon' ? `${tr('soonStart')} ${i.left}` : tr('ended'));
+  return `<section class="card">
+    <div class="gh"><span>${esc(g.title)}</span><button class="del" data-act="gdel" data-id="${g.id}" aria-label="${tr('del')}">✕</button></div>
+    <div class="prog"><u style="width:${i.pct}%"></u></div>
+    <p class="sub">${i.done} ${tr('of')} ${g.days} · ${i.pct}% · ${stateTxt}</p>
+    ${i.state === 'active' ? `<div class="btnRow"><button class="btn" data-act="gday" data-id="${g.id}" data-k="${k}">${i.todayOn ? tr('markedToday') : tr('markToday')}</button></div>` : ''}
+    <div class="dots">${dots}</div>
+  </section>`;
+}
+function renderGoals(){
+  const list = S.goalList.map(goalCard).join('') || `<p class="empty">${tr('noGoals')}</p>`;
+  return `<h1>${tr('goalsTitle')}</h1>
+  <section class="card"><h2>${tr('addGoal')}</h2>
+    <form class="addt" data-form="goal" autocomplete="off"><input name="t" placeholder="${tr('goal_ph')}"><input class="smallIn" name="d" type="number" min="1" max="730" placeholder="${tr('days_ph')}"><input class="smallIn" name="s" type="date" value="${todayK()}"><button>${tr('add')}</button></form>
+  </section>
+  ${list}
+  <section class="card"><h2>${tr('genNotes')}</h2><textarea id="goals" placeholder="${tr('goalNotes_ph')}">${esc(S.goals||'')}</textarea></section>`;
+}
+
+// ---------- ui pieces ----------
+function ring(p, s){
+  const r = s/2 - 8, c = 2*Math.PI*r;
+  return `<div class="ringw" style="width:${s}px;height:${s}px;font-size:${Math.max(12,Math.round(s/4.4))}px"><svg viewBox="0 0 ${s} ${s}"><circle class="trk" cx="${s/2}" cy="${s/2}" r="${r}"/><circle class="val" cx="${s/2}" cy="${s/2}" r="${r}" style="stroke-dasharray:${c};--c:${c};stroke-dashoffset:${c*(1-p/100)}"/></svg><b>${p}%</b></div>`;
+}
+function noteHTML(t,k,i){
+  const d = isDone(t,k), c = t.created < k;
+  return `<div class="note ${d?'done':''}" style="--nc:${PRIO[t.prio].note};--pin:${PRIO[t.prio].pin};--r:${i%2?1.5:-1.5}deg">
+    <span class="pin"></span>
+    <button class="chk" data-act="task" data-id="${t.id}" data-k="${k}" aria-label="done">${d?'✓':''}</button>
+    <div class="ntxt">${esc(t.text)}</div>
+    ${c?`<small class="carry">↪ ${tr('carry')} ${esc(t.created)}</small>`:''}
+    <button class="del" data-act="deltask" data-id="${t.id}" aria-label="delete">✕</button>
+  </div>`;
+}
+function tasksBlock(k){
+  const ts = dayTasks(k);
+  const groups = ['high','mid','low'].map(p => {
+    const g = ts.filter(t => t.prio === p);
+    return `<div class="grpHead"><span class="pill2" style="--pn:${PRIO[p].note}">${tr('prio_'+p)}</span><span class="cnt">${g.filter(t=>isDone(t,k)).length}/${g.length}</span></div>
+    <div class="notes-grid">${g.map((t,i) => noteHTML(t,k,i)).join('') || `<p class="empty">${tr('noNotes')}</p>`}</div>`;
+  }).join('');
+  const radios = ['high','mid','low'].map((p,i) => `<label><input type="radio" name="p" value="${p}" ${i===0?'checked':''}><span style="--c:${PRIO[p].note}">${tr('prio_'+p)}</span></label>`).join('');
+  return `${groups}<form class="addt" data-form="task" data-k="${k}" autocomplete="off"><input name="t" placeholder="${tr('note_ph')}"><div class="prios">${radios}</div><button>${tr('pin')}</button></form>`;
+}
+function habitTile(h,k){
+  const s = hState(k,h.id), st = s===1 ? 'on' : s===2 ? 'miss' : 'off';
+  const pop = popId === h.id+k ? ' pop' : '';
+  const pv = (S.pages[k] || {})[h.id];
+  return `<div class="tile ${st}${pop}" style="--g1:${h.c[0]};--g2:${h.c[1]}">
+    <button class="tbtn" data-act="cyc" data-id="${h.id}" data-k="${k}">
+      <span class="mark">${s===1?'✓':s===2?'✕':''}</span>
+      <span class="orb"><span class="ico">${h.icon}</span></span>
+      <span class="nm">${esc(hName(h))}</span>
+    </button>
+    ${h.id==='book' ? `<input class="pages" type="number" min="0" placeholder="${tr('pages_ph')}" value="${pv ?? ''}" data-pages="${h.id}" data-k="${k}">` : ''}
+    ${editMode ? `<button class="x" data-act="delhab" data-id="${h.id}" aria-label="delete">✕</button>` : ''}
+  </div>`;
+}
+function groupHTML(k, g){
+  const items = S.habits.filter(h => h.group === g), dn = items.filter(h => hState(k,h.id) === 1).length;
+  return `<div class="tile group">
+    <div class="gh"><span>${tr('prayers')}</span><span class="cnt">${dn}/${items.length}</span></div>
+    <div class="gl">${items.map(h => {
+      const s = hState(k,h.id), st = s===1 ? 'on' : s===2 ? 'miss' : 'off';
+      return `<button class="pbtn ${st}${popId===h.id+k?' pop':''}" style="--g1:${h.c[0]};--g2:${h.c[1]}" data-act="cyc" data-id="${h.id}" data-k="${k}">
+        <span class="mark">${s===1?'✓':s===2?'✕':''}</span>
+        <span class="orb"><span class="ico">${h.icon}</span></span>
+        <span class="nm">${esc(hName(h))}</span></button>`;
+    }).join('')}</div></div>`;
+}
+const habitGrid = k => {
+  let g = false;
+  const cells = S.habits.map(h => {
+    if (h.group) { if (g) return ''; g = true; return groupHTML(k, h.group); }
+    return habitTile(h, k);
+  }).join('');
+  return `<p class="legend">${tr('legend')}</p><div class="tiles">${cells}</div>`;
+};
+function burst(el){
+  const r = el.getBoundingClientRect(), em = ['✨','⭐','💫','🎉'];
+  for (let i=0;i<8;i++){
+    const s = document.createElement('span'); s.className = 'spark'; s.textContent = em[i%4];
+    s.style.left = (r.left + r.width/2) + 'px'; s.style.top = (r.top + r.height/2) + 'px';
+    const a = i/8*Math.PI*2;
+    s.style.setProperty('--dx', Math.cos(a)*60 + 'px'); s.style.setProperty('--dy', Math.sin(a)*60 + 'px');
+    document.body.appendChild(s); setTimeout(() => s.remove(), 950);
+  }
+}
+
+// ---------- library ----------
+function bookHTML(b,i){
+  const h = 130 + (b.title.length % 4) * 14;
+  return `<button class="book ${bookSel===b.id?'sel':''}" style="--bc:${BOOKC[i%BOOKC.length]};--h:${h}px" data-act="book" data-id="${b.id}" aria-label="${esc(b.title)}"><span class="spineTitle">${esc(b.title)}</span></button>`;
+}
+function bookPanel(b){
+  const pct = b.pages ? Math.min(100, Math.round(b.cur/b.pages*100)) : 0;
+  const pagesTxt = b.pages ? tr('pagesOf').replace('{c}', b.cur).replace('{p}', b.pages) : tr('noPages');
+  return `<section class="card">
+    <h2>${esc(b.title)}</h2>
+    <p class="sub">${pagesTxt}</p>
+    <div class="prog"><u style="width:${pct}%"></u></div>
+    ${b.hasPdf ? `<div class="btnRow"><button class="btn" data-act="read" data-id="${b.id}">${tr('readBtn')}</button></div>` : `<p class="sub">${tr('noPdf')}</p>`}
+    <div class="row" style="margin-top:12px"><label>${tr('setPage')}</label><input class="smallIn" type="number" min="0" value="${b.cur}" data-bookcur="${b.id}"></div>
+    <div class="btnRow">
+      <button data-act="bmove" data-id="${b.id}" data-to="reading">${tr('toReading')}</button>
+      <button data-act="bmove" data-id="${b.id}" data-to="done">${tr('toDone')}</button>
+      <button data-act="bmove" data-id="${b.id}" data-to="want">${tr('toWant')}</button>
+      <button class="danger" data-act="bdel" data-id="${b.id}">${tr('del')}</button>
+    </div></section>`;
+}
+function readerHTML(){
+  const b = S.books.find(x => x.id === RD.id); if (!b) return '';
+  let body;
+  if (RD.loading) body = `<p class="empty">${tr('loading')}</p>`;
+  else if (RD.err || !RD.doc) body = `<p class="empty">${tr('readErr')}</p>`;
+  else {
+    const n = RD.doc.numPages, pct = Math.round(RD.page/n*100);
+    body = `<div class="prog"><u style="width:${pct}%"></u></div>
+      <p class="sub">${tr('page')} ${RD.page} ${tr('of')} ${n} · ${pct}%</p>
+      <div class="pdfwrap"><canvas id="pdfCanvas"></canvas></div>
+      <div class="btnRow">
+        <button data-act="pg" data-d="-1" ${RD.page<=1?'disabled':''}>${tr('prev')}</button>
+        <button data-act="pg" data-d="1" ${RD.page>=n?'disabled':''}>${tr('next')}</button>
+        <button data-act="unread">${tr('closeReader')}</button>
+      </div>`;
+  }
+  return `<section class="card"><h2>${esc(b.title)}</h2>${body}</section>`;
+}
+function renderLib(){
+  const sel = S.books.find(b => b.id === bookSel);
+  const row = (st, label, icon) => {
+    const bs = S.books.filter(b => b.status === st);
+    return `<div class="shelfWrap"><div class="shelfLbl">${icon} ${label} <span class="cnt">${bs.length}</span></div>
+      <div class="books">${bs.map((b,i) => bookHTML(b,i)).join('') || `<p class="empty">${tr('shelfEmpty')}</p>`}</div>
+      <div class="board"></div></div>`;
+  };
+  return `<h1>${tr('libTitle')}</h1>
+  ${RD.id ? readerHTML() : ''}
+  <section class="card">
+    <form class="addt" data-form="book" autocomplete="off">
+      <input name="t" placeholder="${tr('bookName_ph')}">
+      <input class="smallIn" name="p" type="number" min="0" placeholder="${tr('pagesOpt')}">
+      <label class="smallIn" style="cursor:pointer;text-align:center;padding:10px 6px;font-size:15px">${tr('pdfPick')}<input name="f" type="file" accept="application/pdf" style="display:none"></label>
+      <button>${tr('addBook')}</button>
+    </form>
+    ${libMsg ? `<p class="msg">${libMsg}</p>` : ''}
+  </section>
+  <section class="card">
+    ${row('reading', tr('reading'), '📖')}
+    ${row('done', tr('finished'), '✅')}
+    ${row('want', tr('want'), '📌')}
+  </section>
+  ${sel ? bookPanel(sel) : ''}`;
+}
+async function drawPage(){
+  const c = $('pdfCanvas'); if (!c || !RD.doc) return;
+  const tok = ++RD.tok, pg = await RD.doc.getPage(RD.page);
+  if (tok !== RD.tok) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const avail = (c.parentElement.clientWidth || 320) - 28;
+  const v0 = pg.getViewport({scale:1});
+  const cssScale = Math.min(2.2, avail / v0.width);
+  const vp = pg.getViewport({scale: cssScale * dpr});
+  c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  c.style.width = Math.floor(vp.width/dpr) + 'px'; c.style.height = Math.floor(vp.height/dpr) + 'px';
+  await pg.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
+}
+async function openReader(id){
+  RD = {...emptyReader(), id, loading:true};
+  render(false);
+  const b = S.books.find(x => x.id === id);
+  try {
+    const blob = await getPdf(id);
+    if (!blob) throw new Error('nofile');
+    RD.doc = await loadPdf(blob);
+    RD.page = Math.min(Math.max(1, b.cur || 1), RD.doc.numPages);
+    if (b.pages !== RD.doc.numPages) { b.pages = RD.doc.numPages; save(); }
+  } catch(e) { RD.err = true; }
+  RD.loading = false;
+  render(false);
+}
+
+// ---------- views ----------
+function renderDash(){
+  const k = todayK(), st = stats(k), j = S.journal[k] || {};
+  const open = Object.values(S.lists).flat().filter(x => !x.done).length;
+  const week = [6,5,4,3,2,1,0].map(i => {
+    const dk = addDays(k,-i), s = stats(dk);
+    return `<div class="day ${i===0?'now':''}" data-act="day" data-k="${dk}">${ring(s.pct,44)}<small>${WDS[S.lang][parse(dk).getDay()]}</small></div>`;
+  }).join('');
+  const active = S.goalList.filter(g => goalInfo(g).state === 'active');
+  const goalsBlock = active.length ? `<section class="card"><h2>${tr('yourGoals')}</h2>${active.map(g => { const i = goalInfo(g); return `<div class="dl"><span>${esc(g.title)}</span><div class="prog"><u style="width:${i.pct}%"></u></div><small>${i.pct}%</small></div>`; }).join('')}</section>` : '';
+  return `
+  <section class="card hero"><div><p class="sub">${fmtLong(k)}</p><h1>${tr('dashTitle')}</h1><p class="sub">${tr('dDone')} ${st.done} ${tr('of')} ${st.total}</p></div>${ring(st.pct,120)}</section>
+  <div class="week">${week}</div>
+  <h2>${tr('yourNotes')}</h2>${tasksBlock(k)}
+  <h2>${tr('yourHabits')} <span class="cnt">${st.hDone}/${st.hTotal}</span></h2>${habitGrid(k)}
+  ${goalsBlock}
+  <div class="quick">
+    <div class="card qc"><span class="qi">📓</span><b>${(j.a||j.f)?tr('written'):tr('notYet')}</b><small>${tr('journal')}</small></div>
+    <div class="card qc"><span class="qi">📝</span><b>${open}</b><small>${tr('openItems')}</small></div>
+  </div>`;
+}
+function renderPoster(){
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(), first = new Date(y,m,1).getDay(), n = new Date(y,m+1,0).getDate(), tk = todayK();
+  const EN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  let cells = ''; for (let i=0;i<first;i++) cells += '<div></div>';
+  for (let d=1; d<=n; d++){
+    const k = `${y}-${pad(m+1)}-${pad(d)}`, st = stats(k), w = dayWord(k);
+    cells += `<button class="cell ${k===tk?'today':''}" data-act="day" data-k="${k}"><b>${d}</b>${w?`<span class="wd">${w.e} ${w.w}</span>`:''}<i class="bar"><u style="width:${st.pct}%"></u></i></button>`;
+  }
+  const wd = S.lang === 'en' ? ['S','M','T','W','T','F','S'] : ['ح','ن','ث','ر','خ','ج','س'];
+  return `<section class="poster">
+    <div class="phead"><h1 class="mEN" style="text-align:start">${EN[m]}</h1><div class="phr"><span>${y}</span><span>${MONTHS[S.lang][m]}</span></div></div>
+    <div class="grid wdbar">${wd.map(x => `<span>${x}</span>`).join('')}</div>
+    <div class="grid pgrid">${cells}</div>
+    <div class="notes">NOTES</div>
+  </section>
+  <p class="sub center">${tr('tapDay')}</p>`;
+}
+function renderHab(){
+  const k = todayK(), st = stats(k);
+  return `
+  <h1>${tr('tab_hab')}</h1><p class="sub center">${fmtLong(k)} · ${st.hDone} ${tr('of')} ${st.hTotal}</p>
+  <div class="btnRow" style="justify-content:center"><button data-act="edit">${editMode ? tr('editDone') : tr('edit')}</button></div>
+  ${habitGrid(k)}
+  <section class="card"><h2>${tr('addHabit')}</h2>
+    <form class="addt" data-form="habit" autocomplete="off"><input name="t" placeholder="${tr('habit_ph')}"><select name="i">${ICONS.map(i=>`<option>${i}</option>`).join('')}</select><button>${tr('add')}</button></form>
+  </section>`;
+}
+function renderJour(){
+  const j = S.journal[jk] || {};
+  return `
+  <h1>${tr('jTitle')}</h1>
+  <section class="card">
+    <div class="row"><label>${tr('date')}</label><input type="date" id="jDate" value="${jk}"></div>
+    <h2>${tr('qToday')}</h2>
+    <p class="q">${esc(QS[doy(jk) % QS.length])}</p>
+    <textarea id="jAns" placeholder="${tr('jAns_ph')}">${esc(j.a||'')}</textarea>
+    <h2>${tr('writeDay')}</h2>
+    <textarea id="jFree" placeholder="${tr('jFree_ph')}">${esc(j.f||'')}</textarea>
+  </section>`;
+}
+function renderLists(){
+  const cats = ['reminders','places','shopping'];
+  const tabs = `<div class="btnRow" style="justify-content:center">${cats.map(c => `<button data-act="ltab" data-v="${c}" style="${c===listTab?'background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;border-color:transparent':''}">${tr(c)}</button>`).join('')}</div>`;
+  const items = S.lists[listTab].map(it => `
+    <div class="li ${it.done?'done':''}">
+      <button class="chk" data-act="litem" data-id="${it.id}" aria-label="done">${it.done?'✓':''}</button>
+      <span class="t">${esc(it.text)}</span>
+      <button class="del" data-act="ldel" data-id="${it.id}" aria-label="delete">✕</button>
+    </div>`).join('') || `<p class="empty">${tr('emptyList')}</p>`;
+  return `<h1>${tr('listsTitle')}</h1>${tabs}
+  <section class="card" style="margin-top:14px">
+    <form class="addt" data-form="list" autocomplete="off"><input name="t" placeholder="${tr('write_ph')}"><button>${tr('add')}</button></form>
+    <div style="margin-top:8px">${items}</div>
+  </section>`;
+}
+function renderSettings(){
+  const swatch = k => {
+    if (k === 'auto') return ['#ffe9c7','#120f2e','#ff7a59'];
+    if (k === 'month') { const m = new Date().getMonth(); return [MT[m][0], MONTH_ACC[m], MT[m][1]]; }
+    const v = THEMES[k]; return [v.bg1, v.a1, v.a3];
+  };
+  const opt = k => {
+    const sw = swatch(k), on = S.theme === k;
+    return `<button class="setOpt ${on?'on':''}" data-act="theme" data-v="${k}"><span class="sws">${sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><span class="setName">${tr('th_'+k)}</span>${on?'<span class="chkMark">✓</span>':''}</button>`;
+  };
+  const langOpt = (code, label) => `<button class="setOpt ${S.lang===code?'on':''}" data-act="lang" data-v="${code}"><span class="setName">${label}</span>${S.lang===code?'<span class="chkMark">✓</span>':''}</button>`;
+  return `<h1>${tr('settingsTitle')}</h1>
+  <section class="card"><h2>${tr('theme_h')}</h2><p class="sub">${tr('theme_p')}</p>
+  <div class="setGrid" style="margin-top:12px">${THEME_ORDER.map(opt).join('')}</div></section>
+  <section class="card"><h2>${tr('lang_h')}</h2><p class="sub">${tr('lang_p')}</p>
+  <div class="setGrid" style="margin-top:12px">${langOpt('ar','العربية')}${langOpt('en','English')}</div></section>`;
+}
+function renderSheet(){
+  if (!curSheet) return;
+  const k = curSheet, st = stats(k), w = dayWord(k);
+  $('sheetBody').innerHTML = `
+    <p class="sub">${fmtLong(k)}</p>
+    <div class="sheetTop">${ring(st.pct,96)}<div><h2 style="margin:0">${w ? w.w + ' ' + w.e : tr('planned')}</h2><p class="sub">${tr('sheetTasks')} ${st.tDone}/${st.tTotal} · ${tr('sheetHabits')} ${st.hDone}/${st.hTotal}</p></div></div>
+    ${tasksBlock(k)}
+    <h2>${tr('todayHabits')}</h2>${habitGrid(k)}`;
+}
+function openSheet(k){ curSheet = k; $('sheet').classList.add('open'); renderSheet(); }
+
+// ---------- render ----------
+function render(anim){
+  applyChrome();
+  renderTabs();
+  const fn = {dash:renderDash, cal:renderPoster, hab:renderHab, jour:renderJour, goals:renderGoals, lib:renderLib, list:renderLists, set:renderSettings}[view];
+  const app = $('app');
+  app.className = anim ? 'enter' : '';
+  app.innerHTML = fn();
+  popId = null;
+  renderSheet();
+  if (view === 'lib' && RD.doc && !RD.loading) drawPage();
+}
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const a = el.dataset.act;
+  if (a === 'tab') { view = el.dataset.v; if (view !== 'lib') RD = emptyReader(); render(true); window.scrollTo({top:0,behavior:'smooth'}); }
+  else if (a === 'theme') { S.theme = el.dataset.v; save(); render(false); }
+  else if (a === 'lang') { S.lang = el.dataset.v; save(); render(false); }
+  else if (a === 'day') openSheet(el.dataset.k);
+  else if (a === 'close') { curSheet = null; $('sheet').classList.remove('open'); }
+  else if (a === 'cyc') {
+    const k = el.dataset.k, id = el.dataset.id;
+    S.habitLog[k] = S.habitLog[k] || {};
+    const nx = ((S.habitLog[k][id] || 0) + 1) % 3;
+    S.habitLog[k][id] = nx;
+    if (nx === 1) { burst(el); sfx.on(); } else if (nx === 2) sfx.miss(); else sfx.off();
+    popId = id + k; save(); render(false);
+  }
+  else if (a === 'task') {
+    const tk = S.tasks.find(x => x.id === el.dataset.id), k = el.dataset.k;
+    if (!tk) return;
+    if (isDone(tk,k)) { tk.done = false; tk.doneOn = null; sfx.off(); }
+    else { tk.done = true; tk.doneOn = k; burst(el); sfx.on(); }
+    save(); render(false);
+  }
+  else if (a === 'deltask') { S.tasks = S.tasks.filter(x => x.id !== el.dataset.id); save(); sfx.off(); render(false); }
+  else if (a === 'edit') { editMode = !editMode; render(false); }
+  else if (a === 'delhab') { S.habits = S.habits.filter(h => h.id !== el.dataset.id); save(); render(false); }
+  else if (a === 'ltab') { listTab = el.dataset.v; render(false); }
+  else if (a === 'litem') {
+    const it = S.lists[listTab].find(x => x.id === el.dataset.id);
+    if (it) { it.done = !it.done; if (it.done) { burst(el); sfx.on(); } save(); render(false); }
+  }
+  else if (a === 'ldel') { S.lists[listTab] = S.lists[listTab].filter(x => x.id !== el.dataset.id); save(); render(false); }
+  else if (a === 'book') { bookSel = bookSel === el.dataset.id ? null : el.dataset.id; libMsg = ''; sfx.pop(); render(false); }
+  else if (a === 'read') { bookSel = el.dataset.id; openReader(el.dataset.id); }
+  else if (a === 'unread') { RD = emptyReader(); render(false); }
+  else if (a === 'pg') {
+    const b = S.books.find(x => x.id === RD.id); if (!b || !RD.doc) return;
+    const n = RD.doc.numPages;
+    RD.page = Math.min(n, Math.max(1, RD.page + Number(el.dataset.d)));
+    b.cur = RD.page;
+    if (RD.page === n && b.status !== 'done') { b.status = 'done'; sfx.done(); } else sfx.pop();
+    save(); render(false);
+  }
+  else if (a === 'bmove') {
+    const b = S.books.find(x => x.id === el.dataset.id); if (!b) return;
+    b.status = el.dataset.to;
+    if (b.status === 'done') { b.cur = b.pages || b.cur; burst(el); sfx.done(); } else sfx.pop();
+    save(); render(false);
+  }
+  else if (a === 'bdel') {
+    const id = el.dataset.id;
+    S.books = S.books.filter(x => x.id !== id); bookSel = null;
+    if (RD.id === id) RD = emptyReader();
+    delPdf(id).catch(() => {});
+    save(); render(false);
+  }
+  else if (a === 'gday') {
+    const g = S.goalList.find(x => x.id === el.dataset.id), d = el.dataset.k;
+    if (!g || d > todayK() || d < g.start || d > addDays(g.start, g.days-1)) return;
+    if (g.log[d]) { delete g.log[d]; sfx.off(); } else { g.log[d] = true; burst(el); sfx.on(); }
+    save(); render(false);
+  }
+  else if (a === 'gdel') { S.goalList = S.goalList.filter(x => x.id !== el.dataset.id); save(); render(false); }
+});
+
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, kind = f.dataset.form;
+  if (kind === 'task') {
+    const txt = f.querySelector('[name=t]').value.trim(); if (!txt) return;
+    S.tasks.push({ id:uid(), text:txt, prio:f.querySelector('[name=p]:checked').value, created:f.dataset.k, done:false, doneOn:null });
+  } else if (kind === 'habit') {
+    const name = f.querySelector('[name=t]').value.trim(); if (!name) return;
+    S.habits.push({ id:uid(), name, icon:f.querySelector('[name=i]').value, c: PAL[S.habits.length % PAL.length] });
+  } else if (kind === 'list') {
+    const txt = f.querySelector('[name=t]').value.trim(); if (!txt) return;
+    S.lists[listTab].push({ id:uid(), text:txt, done:false });
+  } else if (kind === 'goal') {
+    const title = f.querySelector('[name=t]').value.trim();
+    const days = Math.max(1, Math.min(730, Number(f.querySelector('[name=d]').value) || 0));
+    const start = f.querySelector('[name=s]').value || todayK();
+    if (!title || !days) return;
+    S.goalList.push({ id:uid(), title, days, start, log:{} });
+  } else if (kind === 'book') {
+    const title = f.querySelector('[name=t]').value.trim(); if (!title) return;
+    const file = f.querySelector('[name=f]').files[0];
+    const b = { id:uid(), title, pages:Number(f.querySelector('[name=p]').value) || 0, cur:0, status:'want', hasPdf:false };
+    S.books.push(b); libMsg = '';
+    if (file) {
+      try {
+        await putPdf(b.id, file);
+        b.hasPdf = true;
+        try { const doc = await loadPdf(file); b.pages = doc.numPages; }
+        catch(err) { libMsg = tr('pdfCountFail'); }
+      } catch(err) { libMsg = tr('pdfSaveFail'); }
+    }
+    save(); sfx.pop(); render(false); return;
+  } else return;
+  sfx.pop(); save(); render(false);
+});
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'jAns' || el.id === 'jFree') {
+    S.journal[jk] = S.journal[jk] || {};
+    S.journal[jk][el.id === 'jAns' ? 'a' : 'f'] = el.value; save();
+  } else if (el.id === 'goals') { S.goals = el.value; save(); }
+  else if (el.dataset.pages) {
+    const k = el.dataset.k;
+    S.pages[k] = S.pages[k] || {};
+    S.pages[k][el.dataset.pages] = Number(el.value) || 0; save();
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'jDate' && el.value) { jk = el.value; render(false); }
+  else if (el.dataset.bookcur) {
+    const b = S.books.find(x => x.id === el.dataset.bookcur);
+    if (b) {
+      b.cur = Number(el.value) || 0;
+      if (b.pages && b.cur >= b.pages && b.status !== 'done') { b.status = 'done'; sfx.done(); }
+      save(); render(false);
+    }
+  }
+});
+
+// follow the time of day and the date on their own
+setInterval(() => {
+  const now = new Date();
+  if (now.getMonth() !== lastM || keyOf(now) !== lastKey || S.theme === 'auto') { lastM = now.getMonth(); lastKey = keyOf(now); render(false); }
+}, 60000);
+
+render(true);
+</script>
+<script>
+(() => {
+  const sp = document.getElementById('splash'), box = document.getElementById('spl');
+  document.getElementById('spTap').textContent = tr('tapAnywhere');
+  const L = tr('splash');
+  let i = 0, timer;
+  const close = () => { clearTimeout(timer); sp.classList.add('hide'); sfx.done(); };
+  function show(){
+    if (i >= L.length) return close();
+    box.innerHTML = L[i].split(' ').map((w,j) => `<span class="sw" style="--i:${j}">${w}</span>`).join(' ');
+    box.classList.remove('go'); void box.offsetWidth; box.classList.add('go');
+    sfx.pop(); i++; timer = setTimeout(show, 2500);
+  }
+  sp.addEventListener('click', close);
+  show();
+})();
+</script>
+</body>
+</html>
